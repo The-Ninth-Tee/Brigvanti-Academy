@@ -437,6 +437,8 @@ async function api(action, body = {}){
 /* ---------- Dashboard ---------- */
 
 async function startDashboard(){
+  // A sign-in that succeeds leaves no button to re-enable, so the busy flag clears here.
+  S.busy = false;
   S.view = 'dash';
   const r = await api('overview');
   if (!r.ok) throw new Error('overview');
