@@ -298,6 +298,18 @@ label.fl{display:block;font-size:12px;font-weight:700;margin:0 0 6px;text-transf
 .sconfirm{border-top:1.5px solid var(--line);padding:14px 0}
 .sconfirm b{color:var(--rose);font-size:15px}
 .sconfirm p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.dsteps{list-style:none;margin:12px 0 0;padding:0}
+.dsteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1.5px solid var(--line)}
+.dsteps li>div{flex:1;min-width:0}
+.dsteps b{color:var(--ink)}
+.dsteps .row{margin-top:10px}
+.dn{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--on-lime);font-weight:800;font-size:14px}
+.dn.d{background:var(--rose);color:#0B0B14}
+.card.ended{border-color:var(--amber-d)}
+.card.ended .eyebrow{color:var(--amber-d)}
+.card.ended p{margin:6px 0 0;color:var(--ink2)}
+.navclosed{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink3);border:1.5px solid var(--line);border-radius:var(--r-pill);padding:1px 8px}
+.sb-nav button.closed,.tabbar button.closed{color:var(--ink3)}
 .btn.danger{background:var(--rose);color:#0B0B14}
 [data-theme="light"] .btn.danger{color:#FFFFFF}
 .card.plan b{font-size:16px}
@@ -1029,6 +1041,7 @@ async function claude(body,json){
 /* ---------- navigation ---------- */
 const TITLE=['Sign in','Set up','Insight scan','Your areas','Practice','Level up','Your progress','Privacy and legal','Portfolio','Account','Your badges','Plans and prices','Terms and conditions'];
 function go(n){
+  if(closedGuard(n))return;
   if(n===8)V.pf=null;
   if(n===S.stage&&!V.rep&&!V.ru){if(V.menu){V={};render();}return;}
   if(n!==S.stage){NAV.push(S.stage);if(NAV.length>60)NAV.shift();}
@@ -1198,6 +1211,7 @@ function remindRows(){
 function saveName(){ if(!(S.name||'').trim()){ toast('A name is required.'); return; } save(); if(V)V.editName=false; render(); }
 async function doPasswordReset(){ try{ await window.brigvantiSendReset(); toast('Reset link sent to your email.'); }catch(e){ toast('Could not send the reset email. Try again.'); } }
 async function doDelete(){
+  document.querySelectorAll('[data-del-act]').forEach(b=>{b.disabled=true;});
   try{ await window.brigvantiDeleteAccount(); }catch(e){ if(V)V.del=false; render(); toast(e&&e.brigMsg?e.brigMsg:(window.brigvantiAuth&&window.brigvantiAuth.msg)?window.brigvantiAuth.msg(e):'Could not delete. Sign in again and retry.'); } }
 /* ---------- analytics consent gate ----------
    Google Analytics (GA4) stays off until the learner opts in, and can be
@@ -1267,8 +1281,8 @@ const TAB_IC={
 function tabBar(){
   if(!tabsOn())return '';
   const t=(st,label,act)=>{
-    const cur=V.menu?st==='m':st===S.stage;
-    return `<button onclick="${act}" ${cur?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[st]}</svg>${label}</button>`;};
+    const cur=V.menu?st==='m':st===S.stage, cl=closedStage(st);
+    return `<button onclick="${act}" ${cur?'aria-current="page"':''}${cl?` class="closed" aria-label="${label}, closed"`:''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[st]}</svg>${label}</button>`;};
   return `<nav class="tabbar" aria-label="Main"><div class="tabbar-in">
     ${t(6,'Progress','tabGo(6)')}${t(3,'Areas','tabGo(3)')}${t(4,'Practice',"V.menu=false;practiseDom('')")}${t(5,'Level up','tabGo(5)')}${t('m','Menu','openMenu()')}
   </div></nav>`;
@@ -1279,15 +1293,16 @@ function sideOn(){return !!(S&&S.signed&&setupDone()&&anyDomDone());}
 function sideBar(){
   if(!sideOn())return '';
   const cur=S.stage;
-  const it=(st,label)=>`<button onclick="tabGo(${st})" ${cur===st?'aria-current="page"':''}><i></i>${label}</button>`;
+  const tag=st=>closedStage(st)?'<span class="navclosed">Closed</span>':'';
+  const it=(st,label)=>`<button onclick="tabGo(${st})" ${cur===st?'aria-current="page"':''}${closedStage(st)?' class="closed"':''}><i></i>${label}${tag(st)}</button>`;
   const left=coachLeftText();
   return `<aside class="sidebar" aria-label="Main">
     <div class="sb-logo"><span class="cmark"><span class="emblem" role="img" aria-label="Brigvanti emblem"></span></span><b>Brigvanti</b></div>
     <nav class="sb-nav">${it(6,'Your progress')}${it(3,'Your areas')}
-      <button onclick="V.menu=false;practiseDom('')" ${cur===4?'aria-current="page"':''}><i></i>Practice</button>
+      <button onclick="V.menu=false;practiseDom('')" ${cur===4?'aria-current="page"':''}${closedStage(4)?' class="closed"':''}><i></i>Practice${tag(4)}</button>
       ${it(5,'Level up')}${it(8,'Portfolio')}${it(10,'Badges')}${it(9,'Account')}</nav>
     <div class="sb-fill"></div>
-    ${b2bOn()?`<div class="sb-plan"><div class="sb-plan-h"><b>Company seat</b><span class="lvchip">${plan()==='b2b_ended'?'Ended':'All areas'}</span></div></div>`
+    ${b2bOn()?`<div class="sb-plan"><div class="sb-plan-h"><b>Company seat</b>${seatEnded()?'<span class="lvchip none">Ended</span>':'<span class="lvchip">All areas</span>'}</div></div>`
     :`<div class="sb-plan"><div class="sb-plan-h"><b>Your plan</b><span class="lvchip">${planName()}</span></div>
       <p id="coachLeftSide">${left||planName()}</p></div>`}
     <div class="sb-sw"><span id="sbLm">Light mode</span><button class="sw" onclick="toggleTheme()" aria-pressed="${isLight()?'true':'false'}" aria-labelledby="sbLm"><i></i></button></div>
@@ -1319,7 +1334,7 @@ function menuPanel(){
     <div class="mgrid">
       ${anyDomDone()?tile('--tile-lime','Your progress','Level, streak and latest work','tabGo(6)'):''}
       ${anyDomDone()?tile('--tile-lilac','Your areas','All 7 areas and their skills','tabGo(3)'):''}
-      ${scanLeft?tile('--tile-mint','Continue scan','Pick up where you left off','V.menu=false;goScan()'):''}
+      ${scanLeft&&!seatEnded()?tile('--tile-mint','Continue scan','Pick up where you left off','V.menu=false;goScan()'):''}
       ${tile('--tile-sky','Your portfolio','Your work in order','tabGo(8)')}
       ${tile('--tile-sand','Your badges',`${earnedCount()} of ${BADGES.length} earned`,'openBadges()')}
       ${tile('--tile-coral','Account','Plan, profile and settings','tabGo(9)')}
@@ -1347,6 +1362,7 @@ function shell(inner,opts){
 /* Enter the scan from the account page. First run needs consent and setup.
    A returning user with both goes straight to where they left off. */
 function goScan(){
+  if(closedGuard(2))return;
   if(!S.consent) return go(1);
   if(!(Object.keys(S.targets).length>0)) return go(1);
   return go(2);
@@ -1406,6 +1422,17 @@ async function signIn(how){
 const B2B={tenant:null,company:null,view:'loading',msg:'',err:false,busy:false,user:false,seat:null,email:''};
 window.brigB2B=B2B;
 const b2bOn=()=>B2B.user||plan().startsWith('b2b');
+/* Seat ended by the company (board B2B 25): 30 days to look back and download, nothing new is saved.
+   The seat ended 30 days before deleteAfter (B7). */
+const seatEnded=()=>b2bOn()&&(plan()==='b2b_ended'||!!(B2B.seat&&B2B.seat.status==='ended'));
+const seatEndAt=()=>{const d=B2B.seat&&B2B.seat.deleteAfter;return d?d-30*864e5:null;};
+const closedStage=n=>[2,4,5].includes(n)&&seatEnded();
+const CLOSED_MSG='Your company seat has ended, so scans, practice and level up tests are closed.';
+function closedGuard(n){
+  if(!closedStage(n))return false;
+  if(V&&V.menu){V.menu=false;render();}
+  toast(CLOSED_MSG);return true;
+}
 const B2B_SUPPORT='support@theninthtee.eu';
 function b2bMethod(){
   const m=B2B.company&&B2B.company.signIn;
@@ -1469,6 +1496,10 @@ const B2B_VIEWS={
     <p class="lede">Something went wrong while we checked your seat at ${esc(B2B.company.name)}. Check your network and try again.</p>
     <div class="row"><button class="btn go full" type="button" onclick="b2bRetry()">Try again</button></div>
     <div class="row"><button class="btn sec full" type="button" onclick="b2bSignOut()">Log out</button></div>`,
+  deleted:()=>`<h1>Your account is deleted</h1>
+    <p class="lede">Your work and your sign-in are erased.${B2B.delFreed?` Your seat went back to ${esc(B2B.company.name)}.`:''}</p>
+    <p class="muted">If your company gives you a seat again, you start fresh with the company link.</p>
+    <div class="row"><button class="btn sec full" type="button" onclick="b2bView('signin')">Back to sign-in</button></div>`,
   other:()=>`<h1>You are signed in with another account</h1>
     <p class="lede">A personal account and a company seat are separate. Log out first to sign in with ${esc(B2B.company.name)}.</p>
     <div class="row"><button class="btn go full" type="button" onclick="b2bSignOut()">Log out</button></div>
@@ -1527,9 +1558,10 @@ const handedInToday=()=>{const k=dayKey(Date.now());return (S.reps||[]).filter(r
 /* Account, company seat (board B2B21). The seat end text follows the 30 day rule (B7). */
 function seatCard(){
   const s=B2B.seat||{}, name=esc(s.company||(B2B.company&&B2B.company.name)||'your company');
-  if(plan()==='b2b_ended'||s.status==='ended')return `<div class="card plan"><div class="eyebrow">Your access</div>
+  if(seatEnded())return `<div class="card plan"><div class="eyebrow">Your access</div>
     <b>Your company seat has ended</b>
-    <p class="muted" style="margin:6px 0 0">The coach is closed.${s.deleteAfter?` Your account and your work are deleted on ${fmtDay(s.deleteAfter)}.`:''} Download your work before that date.</p>
+    <p class="muted" style="margin:6px 0 0">${s.deleteAfter?`${s.company||(B2B.company&&B2B.company.name)?name:'Your company'} ended your seat on ${fmtDay(seatEndAt())}, so the coach is closed. Your account and your work are deleted on ${fmtDay(s.deleteAfter)}.`:'The coach is closed.'} Download your work before that date.</p>
+    <p class="muted" style="margin:8px 0 0">Scans and level up tests are closed.</p>
     <div class="row" style="margin-top:12px"><button class="btn go full" onclick="exportPortfolioDoc()">Download my work</button></div></div>`;
   return `<div class="card plan"><div class="eyebrow">Your access</div>
     <b>Company seat from ${name}</b>
@@ -2269,8 +2301,9 @@ function vStand(){
 /* Start the scan at one chosen skill. A skill already in progress keeps priority. */
 function scanSkill(cid){S.scanPick=cid;scanDom(byId[cid].d);}
 
-function practiseDom(d){if(d&&!areaOpen(d)){toast(PLUS_MSG);return;}if(d&&!domDone(d)){toast('Scan this area first. Practice opens when every skill in it is scanned.');scanDom(d);return;}if(S.stage!==4){NAV.push(S.stage);if(NAV.length>60)NAV.shift();}S.focus=d||'';S.stage=4;V={};save();render();}
+function practiseDom(d){if(closedGuard(4))return;if(d&&!areaOpen(d)){toast(PLUS_MSG);return;}if(d&&!domDone(d)){toast('Scan this area first. Practice opens when every skill in it is scanned.');scanDom(d);return;}if(S.stage!==4){NAV.push(S.stage);if(NAV.length>60)NAV.shift();}S.focus=d||'';S.stage=4;V={};save();render();}
 function scanDom(d){
+  if(closedGuard(2))return;
   if(S.stage!==2){NAV.push(S.stage);if(NAV.length>60)NAV.shift();}
   S.dom=d;S.stage=2;V={};save();render();
 }
@@ -2518,9 +2551,10 @@ function areaTap(d){
   if(domDone(d)){ openAreaLevelUp(d); return; }
   scanDom(d);
 }
-function openAreaLevelUp(d){ if(S.stage!==5)NAV.push(S.stage); S.stage=5; V={lvArea:d}; save(); render(); }
+function openAreaLevelUp(d){ if(closedGuard(5))return; if(S.stage!==5)NAV.push(S.stage); S.stage=5; V={lvArea:d}; save(); render(); }
 function effortXP(){ return (S.reps?S.reps.length:0)*15 + Object.keys(S.rung||{}).filter(k=>S.rung[k]&&S.rung[k].passed).length*50; }
 function openRung(cid){
+  if(closedGuard(5))return;
   const c=byId[cid],cur=S.scan[cid].confirmed||0,tgt=nextLv(cid);
   V.ru={cid,c,tgt,forms:pickForms(cid,tgt),ix:0,got:[],step:'a',pick:null,shown:false,cond:[],ev:'',grew:'',prompt:'',err:''};
   render();
@@ -2663,6 +2697,17 @@ function ruCertify(){
 }
 
 /* ---------- 6. progress ---------- */
+/* Board B2B 25. Dates come from the seat: it ended 30 days before deletion. */
+function endedBanner(){
+  const s=B2B.seat||{}, name=esc(s.company||(B2B.company&&B2B.company.name)||'Your company');
+  const when=s.deleteAfter?`${name} ended your seat on ${fmtDay(seatEndAt())}, so the coach is closed. Your account and your work stay for 30 days. They are deleted on ${fmtDay(s.deleteAfter)}, so download your work before that date.`
+    :'Your company ended your seat, so the coach is closed. Your account and your work stay for 30 days, so download your work soon.';
+  return `<div class="card ended"><div class="eyebrow">Your access</div>
+    <h3>Your company seat has ended</h3>
+    <p>${when}</p>
+    <p>You can still look back at your progress, portfolio and badges. Scans and level up tests are closed.</p>
+    <div class="row"><button class="btn go" onclick="exportPortfolioDoc()">Download my work</button></div></div>`;
+}
 function vProgress(){
   const placed=DATA.comps.filter(c=>S.scan[c.id]&&S.scan[c.id].done&&!S.scan[c.id].skipped);
   const earned=Object.keys(S.rung).filter(k=>S.rung[k].passed).length;
@@ -2698,6 +2743,7 @@ function vProgress(){
       <span>${shortDate(r.t)}, ${esc(DATA.doms[byId[r.c]?byId[r.c].d:'']||'')}</span></div></div>`).join('');
   return shell(`<h1>${!avgLv?'Your progress':`You are at <b style="color:var(--violet-t);font-weight:800">${LV[avgLv]}</b>`}</h1>
   <p class="lede">${avgLv==null?'Scan an area to see where you stand.':'This level is advisory. It moves as you practise.'}</p>
+  ${seatEnded()?endedBanner():''}
   ${brigPWA.standalone()?pushInvite():''}
   <div class="statrow"><div class="card effort">
     <b>${effortXP()}</b><span class="et">effort points</span>
@@ -2709,7 +2755,7 @@ function vProgress(){
     <div class="tile sand"><b>${earnedCount()}</b><span>badges</span></div>
   </div></div>
   <div class="pcols">
-  ${nx?`<div class="card nextstep"><div class="eyebrow">Next step</div>
+  ${nx&&!seatEnded()?`<div class="card nextstep"><div class="eyebrow">Next step</div>
     <h3>Your level up test is ready</h3>
     <p style="margin:6px 0 14px">${esc(nx.n)}, test for ${LV[nxT]}.</p>
     <button class="btn sec" onclick="go(5);openRung('${nx.id}')">Start the test</button></div>`:''}
@@ -2815,6 +2861,19 @@ footer{color:var(--ink3);font-size:12.5px;margin-top:30px;text-align:center}
   const a=document.createElement('a');a.href=u;a.download='brigvanti-portfolio.html';a.click();URL.revokeObjectURL(u);
 }
 /* ---------- 9. account ---------- */
+/* Board B2B 23: download first, then delete. Delete never waits on a download, so erasure does not depend on a copy. */
+function delSteps(){
+  const body=seatEnded()?'This erases your account and all your work. It cannot be undone.'
+    :'This erases your account and all your work. Your seat goes back to your company. It cannot be undone.';
+  return `<div class="sconfirm"><b>Delete your account?</b><p>${body}</p>
+    <ol class="dsteps">
+      <li><span class="dn" aria-hidden="true">1</span><div><b>Download your work</b>
+        <p>Keep a copy of your portfolio and your levels. After step 2 it is gone.</p>
+        <div class="row"><button class="btn go" style="flex:1" onclick="exportPortfolioDoc()">Download my work</button><button class="btn sec" style="flex:1" onclick="exportLog()">Download record</button></div></div></li>
+      <li><span class="dn d" aria-hidden="true">2</span><div><b>Delete your account</b>
+        <div class="row"><button class="btn sec" style="flex:1" onclick="V.del=false;render()">Keep it</button><button class="btn danger" style="flex:1" data-del-act onclick="doDelete()">Delete my account</button></div></div></li>
+    </ol></div>`;
+}
 function vAccount(){
   coachSoon();
   const doneCount=DK.filter(d=>domDone(d)).length, total=DK.length, anyDone=doneCount>0;
@@ -2823,9 +2882,9 @@ function vAccount(){
     return shell(`<h1>Welcome${nm?', '+nm:''}</h1>
     <p class="lede">This is your account page. Everything about you will live here.</p>
     ${b2bOn()?seatCard():''}
-    <div class="card"><h3>First, the scan</h3>
+    ${seatEnded()?'':`<div class="card"><h3>First, the scan</h3>
       <p class="muted" style="margin:6px 0 0">Let us start with a short scan. After your first area, you can come back here and edit your account details.</p></div>
-    <div class="row"><button class="btn go full" onclick="goScan()">Go to the scan</button></div>
+    <div class="row"><button class="btn go full" onclick="goScan()">Go to the scan</button></div>`}
     <div class="sgrp">Account</div>
     <button class="srow" onclick="go(7)"><span>Privacy &amp; legal</span><span class="v">&#8250;</span></button>
     <button class="srow" onclick="signOutUser()"><span>Log out</span><span class="v">&#8250;</span></button>`,
@@ -2846,7 +2905,7 @@ function vAccount(){
     ?confirm('Reset your account?','This deletes your levels, badges, streak and your whole portfolio, from this device and from our storage. It cannot be undone. Your sign in, your plan and your coach limits stay. Download your record first if you want to keep it.','V.reset=false;render()',`${V.busyReset?'disabled':''} onclick="resetAccount()"`,V.busyReset?'Resetting':'Reset')
     :`<button class="srow" onclick="V.reset=true;render()"><span>Reset account<small>Erase all progress and start again</small></span><span class="v">&#8250;</span></button>`;
   const delRow=V.del
-    ?confirm('Delete your account?',co?'This erases your account and all your work. Your seat goes back to your company. It cannot be undone.':'This erases everything except payment records, which we must keep by law. It cannot be undone.','V.del=false;render()','onclick="doDelete()"','Delete')
+    ?(co?delSteps():confirm('Delete your account?','This erases everything except payment records, which we must keep by law. It cannot be undone.','V.del=false;render()','onclick="doDelete()"','Delete'))
     :`<button class="srow danger" onclick="V.del=true;render()"><span>Delete my account<small>Erase everything, permanently</small></span><span class="v">&#8250;</span></button>`;
   return shell(`<h1>Account</h1>
   ${co?seatCard():planCard()}
@@ -2899,6 +2958,7 @@ function render(){
   }
   if(PAGE_GO&&!S.signed){NAV=[0];S.stage=PAGE_GO;PAGE_GO=null;}
   if(!S.signed&&![7,11,12].includes(S.stage))S.stage=0;
+  if(S.signed&&closedStage(S.stage)){S.stage=6;V={};}
   const v=[vAccess,vStart,vScan,vStand,vPractice,vRung,vProgress,vLegal,vPortfolio,vAccount,vBadges,vPlans,vTerms][S.stage]||vAccess;
   const key=viewKey(), y=window.scrollY, moved=key!==LAST, app=document.getElementById('app');
   /* On a screen change, scroll up before swapping content and nudge a repaint.
@@ -3175,6 +3235,7 @@ window.brigvantiDeleteAccount=async function(){
   /* A company seat is deleted inside its tenant and frees the seat (B8). */
   const r=await fetch(u.tenantId?'/.netlify/functions/b2b-account-delete':'/.netlify/functions/account-delete',{method:'POST',headers:{'Authorization':'Bearer '+await u.getIdToken()}});
   if(!r.ok){const d=await r.json().catch(()=>({}));const e=new Error(d.error||'Your account could not be deleted. Please try again.');e.brigMsg=e.message;throw e;}
+  if(u.tenantId){ B2B.delFreed=!(B2B.seat&&B2B.seat.status==='ended'); B2B.view='deleted'; B2B.msg=''; B2B.err=false; }
   try{ await signOut(auth); }catch(e){}
 };
 window.brigvantiSendReset=async function(){
@@ -3244,7 +3305,7 @@ async function b2bUser(user){
     stopSnapshot();
     uid=null;
     B2B.user=false; B2B.seat=null;
-    if(!['unknown','offline','sent','confirm','expired','denied'].includes(B2B.view)){ B2B.view='signin'; B2B.msg=''; B2B.err=false; }
+    if(!['unknown','offline','sent','confirm','expired','denied','deleted'].includes(B2B.view)){ B2B.view='signin'; B2B.msg=''; B2B.err=false; }
     if(b2bApp()) b2bApp().onSignedOut();
     return;
   }
