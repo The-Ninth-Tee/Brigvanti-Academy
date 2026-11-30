@@ -233,6 +233,9 @@ textarea:focus,input:focus{outline:2px solid var(--focus);outline-offset:2px}
 .cs-link,.cs-back{background:none;border:none;padding:0;color:var(--teal-d);font-weight:600;font-size:14px;cursor:pointer;text-align:left}
 .cs-link{text-decoration:underline}
 .cs-back{display:inline-block;margin-bottom:14px;font-size:15px}
+/* Phone layout of board B2B mobile: a compact header, so the sign-in form shows without scrolling. */
+@media(max-width:899px){.cs{align-content:start}.cs-side{padding:24px 22px 26px;gap:0}.cs-mark{width:36px;height:36px}.cs-mark .emblem{width:29px;height:29px}
+  .cs-side h1{font-size:30px;line-height:1.05;margin:22px 0 8px}.cs-lede{display:none}.cs-by{font-size:13px}.cs-main{padding:24px 22px 48px}}
 @media(min-width:900px){.cs{grid-template-columns:1fr 1fr}.cs-side{padding:64px;justify-content:space-between}
   .cs-side h1{font-size:56px;line-height:1}.cs-lede{font-size:19px;max-width:520px}.cs-main{align-items:center;padding:64px}}
 textarea{min-height:120px;resize:vertical}
@@ -315,6 +318,9 @@ label.fl{display:block;font-size:12px;font-weight:700;margin:0 0 6px;text-transf
 .dn{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--on-lime);font-weight:800;font-size:14px}
 .dn.d{background:var(--rose);color:#0B0B14}
 [data-theme="light"] .dn.d{color:#FFFFFF}
+.card.seat{background:var(--tile-mint);border-color:var(--tile-mint);color:var(--on-tile)}
+.card.seat .eyebrow,.card.seat b,.card.seat .muted{color:var(--on-tile)}
+.lvchip.seat{background:var(--tile-mint);color:var(--on-tile)}
 .card.ended{border-color:var(--amber-d)}
 .card.ended .eyebrow{color:var(--amber-d)}
 .card.ended p{margin:6px 0 0;color:var(--ink2)}
@@ -1312,7 +1318,7 @@ function sideBar(){
       <button onclick="V.menu=false;practiseDom('')" ${cur===4?'aria-current="page"':''}${closedStage(4)?' class="closed"':''}><i></i>Practice${tag(4)}</button>
       ${it(5,'Level up')}${it(8,'Portfolio')}${it(10,'Badges')}${it(9,'Account')}</nav>
     <div class="sb-fill"></div>
-    ${b2bOn()?`<div class="sb-plan"><div class="sb-plan-h"><b>Company seat</b>${seatEnded()?'<span class="lvchip none">Ended</span>':'<span class="lvchip">All areas</span>'}</div></div>`
+    ${b2bOn()?`<div class="sb-plan"><div class="sb-plan-h"><b>Company seat</b>${seatEnded()?'<span class="lvchip none">Ended</span>':'<span class="lvchip seat">All areas</span>'}</div></div>`
     :`<div class="sb-plan"><div class="sb-plan-h"><b>Your plan</b><span class="lvchip">${planName()}</span></div>
       <p id="coachLeftSide">${left||planName()}</p></div>`}
     <div class="sb-sw"><span id="sbLm">Light mode</span><button class="sw" onclick="toggleTheme()" aria-pressed="${isLight()?'true':'false'}" aria-labelledby="sbLm"><i></i></button></div>
@@ -1573,7 +1579,7 @@ function seatCard(){
     <p class="muted" style="margin:6px 0 0">${s.deleteAfter?`${s.company||(B2B.company&&B2B.company.name)?name:'Your company'} ended your seat on ${fmtDay(seatEndAt())}, so the coach is closed. Your account and your work are deleted on ${fmtDay(s.deleteAfter)}.`:'The coach is closed.'} Download your work before that date.</p>
     <p class="muted" style="margin:8px 0 0">Scans and level up tests are closed.</p>
     <div class="row" style="margin-top:12px"><button class="btn go full" onclick="exportPortfolioDoc()">Download my work</button></div></div>`;
-  return `<div class="card plan"><div class="eyebrow">Your access</div>
+  return `<div class="card plan seat"><div class="eyebrow">Your access</div>
     <b>Company seat from ${name}</b>
     <p class="muted" style="margin:6px 0 0">All 7 areas are open.${s.until?` Your seat runs until ${fmtDay(s.until)}.`:''}</p>
     <p class="muted" style="margin:8px 0 0">When your seat ends, the coach closes. Your account and your work are deleted 30 days later, so download your work before then.</p></div>`;
