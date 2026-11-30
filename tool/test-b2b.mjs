@@ -694,6 +694,26 @@ check('a sign-in link goes only to a seat holder or an admin, and the answer nev
   assert.ok(answers.every((a) => JSON.stringify(a) === JSON.stringify(answers[0])), 'the same answer for every address');
 });
 
+check('an ended seat gets a sign-in link during its 30 days, also after the contract ends, and not after', async () => {
+  const id = O.seatId('pat@northwind.example');
+  const ended = { status: 'ended', uid: 'u-pat', endedAt: T0, deleteAfter: T0 + 30 * O.DAY };
+  const inside = linkHarness({ seats: { [id]: ended }, t: T0 + 5 * O.DAY });
+  await inside.post(linkBody());
+  assert.equal(inside.sent.length, 1, 'inside the 30 days');
+  const late = linkHarness({ seats: { [id]: { ...ended, deleteAfter: ORG.contractEnd + 30 * O.DAY } }, t: ORG.contractEnd + O.DAY });
+  await late.post(linkBody());
+  assert.equal(late.sent.length, 1, 'an ended seat after the contract end, inside its 30 days');
+  const over = linkHarness({ seats: { [id]: ended }, t: T0 + 31 * O.DAY });
+  await over.post(linkBody());
+  assert.equal(over.sent.length, 0, 'after the 30 days');
+  const unbound = linkHarness({ seats: { [id]: { ...ended, uid: null } }, t: T0 + 5 * O.DAY });
+  await unbound.post(linkBody());
+  assert.equal(unbound.sent.length, 0, 'an ended seat that never signed in');
+  const adminAfter = linkHarness({ admins: { [id]: { email: 'pat@northwind.example' } }, t: ORG.contractEnd + O.DAY });
+  await adminAfter.post(linkBody());
+  assert.equal(adminAfter.sent.length, 0, 'an admin after the contract end');
+});
+
 check('sign-in link requests are limited per address, for every address alike', async () => {
   const id = O.seatId('pat@northwind.example');
   const h = linkHarness({ seats: { [id]: { status: 'active' } } });
