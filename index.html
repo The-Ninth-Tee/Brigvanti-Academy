@@ -626,7 +626,7 @@ function fresh(){return{
    unioned and never regress. Settings take the newer edit. The current
    screen stays on the device you are looking at, so a save on your phone
    never yanks the laptop to another page. */
-const SETTINGS=['name','email','mode','role','ambition','topics','targets','r1','r2','entry','roleSkipped','analytics','analyticsAt','plan','notify'];
+const SETTINGS=['name','email','mode','role','ambition','topics','targets','r1','r2','entry','roleSkipped','analytics','analyticsAt','plan','notify','keepTip'];
 /* NAV fields stay device-local and are never copied from the other device:
    stage, dom, back7, authMode, focus. pw is never persisted at all. */
 function serialize(s){ const c=Object.assign({},s); delete c.pw; return JSON.stringify(c); }
@@ -1409,6 +1409,7 @@ function vAccess(){
     <div class="row"><button class="btn go full" onclick="signIn('email')">${S.authMode==='up'?'Create account':'Sign in'}</button></div>
     <p class="muted" style="margin:12px 0 0">${S.authMode==='up'?'Already have an account? ':'New to Brigvanti? '}<button style="color:var(--teal-d);font-weight:600;text-decoration:underline" onclick="S.authMode='${S.authMode==='up'?'in':'up'}';V.err='';render()">${S.authMode==='up'?'Sign in':'Create one'}</button></p>
   </div>
+  <p class="muted" style="text-align:center;padding:0 8px 8px">Got a seat from your employer? Sign in with the link your company sent you.</p>
   <p class="muted" style="text-align:center;padding:0 8px 8px">By continuing you agree to the terms and to how we handle your data.</p>
   <p class="muted" style="text-align:center;padding:0 8px 8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
     <button style="color:var(--teal-d);font-weight:600;text-decoration:underline" onclick="go(11)">Plans and prices</button>
@@ -1571,6 +1572,27 @@ function b2bRetry(){if(window.brigB2BAuth)window.brigB2BAuth.retry();}
 /* Leaves the company route on this device. A personal account signs in as before. */
 async function b2bPersonal(){if(window.brigB2BAuth)await window.brigB2BAuth.forget();location.replace(location.pathname);}
 const handedInToday=()=>{const k=dayKey(Date.now());return (S.reps||[]).filter(r=>dayKey(r.t)===k).length;};
+const companyLink=()=>location.origin+'/?b2b='+encodeURIComponent(B2B.tenant||'');
+async function copyCompanyLink(){
+  try{await navigator.clipboard.writeText(companyLink());toast('Your company link is copied.');}
+  catch(e){toast(companyLink());}
+}
+function companyLinkRow(){
+  if(!B2B.tenant)return '';
+  return `<button class="srow" onclick="copyCompanyLink()"><span>Your company link<small>Bookmark it. You need it to sign in on another device.</small></span><span class="v">Copy &#8250;</span></button>`;
+}
+/* Shown after the first company sign-in until dismissed: a lost company link sends people to the consumer sign-in. */
+function keepAccessCard(){
+  if(!B2B.tenant||S.keepTip||seatEnded())return '';
+  const link=B2B.company&&B2B.company.signIn==='emailLink';
+  return `<div class="card"><div class="eyebrow">Keep your access</div>
+    <h3>Make it easy to come back</h3>
+    <p class="muted" style="margin:6px 0 0">Install Brigvanti on this device, or bookmark your company link.${link?' You can also set a password in Account, so you can sign in on other devices without a new link.':''}</p>
+    ${link?'<p class="muted" style="margin:8px 0 0">On iPhone, set a password first. A sign-in link opens in Safari, not in the installed app.</p>':''}
+    <div class="row">${brigPWA.offer()?'<button class="btn go" style="flex:1" onclick="brigPWA.install()">Install the app</button>':''}
+      <button class="btn sec" style="flex:1" onclick="copyCompanyLink()">Copy the link</button>
+      <button class="btn sec" style="flex:1" onclick="S.keepTip=true;save();render()">Got it</button></div></div>`;
+}
 /* Account, company seat (board B2B21). The seat end text follows the 30 day rule (B7). */
 function seatCard(){
   const s=B2B.seat||{}, name=esc(s.company||(B2B.company&&B2B.company.name)||'your company');
@@ -2759,6 +2781,7 @@ function vProgress(){
   return shell(`<h1>${!avgLv?'Your progress':`You are at <b style="color:var(--violet-t);font-weight:800">${LV[avgLv]}</b>`}</h1>
   <p class="lede">${avgLv==null?'Scan an area to see where you stand.':'This level is advisory. It moves as you practise.'}</p>
   ${seatEnded()?endedBanner():''}
+  ${keepAccessCard()}
   ${brigPWA.standalone()?pushInvite():''}
   <div class="statrow"><div class="card effort">
     <b>${effortXP()}</b><span class="et">effort points</span>
@@ -2893,19 +2916,26 @@ function vAccount(){
   coachSoon();
   const doneCount=DK.filter(d=>domDone(d)).length, total=DK.length, anyDone=doneCount>0;
   const nm=S.name?esc(S.name):'';
+  const co=b2bOn();
+  const confirm=(title,body,keep,act,label)=>`<div class="sconfirm"><b>${title}</b><p>${body}</p>
+    <div class="row" style="margin-top:12px"><button class="btn sec" style="flex:1" onclick="${keep}">Keep it</button><button class="btn danger" style="flex:1" ${act}>${label}</button></div></div>`;
+  const delRow=V.del
+    ?(co?delSteps():confirm('Delete your account?','This erases everything except payment records, which we must keep by law. It cannot be undone.','V.del=false;render()','onclick="doDelete()"','Delete'))
+    :`<button class="srow danger" onclick="V.del=true;render()"><span>Delete my account<small>Erase everything, permanently</small></span><span class="v">&#8250;</span></button>`;
   if(!anyDone){
     return shell(`<h1>Welcome${nm?', '+nm:''}</h1>
     <p class="lede">This is your account page. Everything about you will live here.</p>
-    ${b2bOn()?seatCard():''}
+    ${b2bOn()?seatCard()+companyLinkRow():''}
     ${seatEnded()?'':`<div class="card"><h3>First, the scan</h3>
       <p class="muted" style="margin:6px 0 0">Let us start with a short scan. After your first area, you can come back here and edit your account details.</p></div>
     <div class="row"><button class="btn go full" onclick="goScan()">Go to the scan</button></div>`}
     <div class="sgrp">Account</div>
     <button class="srow" onclick="go(7)"><span>Privacy &amp; legal</span><span class="v">&#8250;</span></button>
+    ${delRow}
     <button class="srow" onclick="signOutUser()"><span>Log out</span><span class="v">&#8250;</span></button>`,
     {crumb:'Account'});
   }
-  const isG=S.authProvider==='google.com', co=b2bOn();
+  const isG=S.authProvider==='google.com';
   const modeLbl={work:'At work',personal:'In my own life',both:'Work and life'}[S.mode]||'Not set';
   const focusSub=S.role?esc(S.role):modeLbl;
   const nameRow=V.editName
@@ -2914,16 +2944,11 @@ function vAccount(){
   const pwRow=co?b2bPasswordRow():isG
     ?`<div class="srow"><span>Sign in</span><span class="v">Google</span></div>`
     :`<button class="srow" onclick="doPasswordReset()"><span>Password<small>A secure reset link is emailed to you</small></span><span class="v">Change &#8250;</span></button>`;
-  const confirm=(title,body,keep,act,label)=>`<div class="sconfirm"><b>${title}</b><p>${body}</p>
-    <div class="row" style="margin-top:12px"><button class="btn sec" style="flex:1" onclick="${keep}">Keep it</button><button class="btn danger" style="flex:1" ${act}>${label}</button></div></div>`;
   const resetRow=V.reset
     ?confirm('Reset your account?','This deletes your levels, badges, streak and your whole portfolio, from this device and from our storage. It cannot be undone. Your sign in, your plan and your coach limits stay. Download your record first if you want to keep it.','V.reset=false;render()',`${V.busyReset?'disabled':''} onclick="resetAccount()"`,V.busyReset?'Resetting':'Reset')
     :`<button class="srow" onclick="V.reset=true;render()"><span>Reset account<small>Erase all progress and start again</small></span><span class="v">&#8250;</span></button>`;
-  const delRow=V.del
-    ?(co?delSteps():confirm('Delete your account?','This erases everything except payment records, which we must keep by law. It cannot be undone.','V.del=false;render()','onclick="doDelete()"','Delete'))
-    :`<button class="srow danger" onclick="V.del=true;render()"><span>Delete my account<small>Erase everything, permanently</small></span><span class="v">&#8250;</span></button>`;
   return shell(`<h1>Account</h1>
-  ${co?seatCard():planCard()}
+  ${co?seatCard()+companyLinkRow():planCard()}
 
   <div class="sgrp">Personal</div>
   ${nameRow}

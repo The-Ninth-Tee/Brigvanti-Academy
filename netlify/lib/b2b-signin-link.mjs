@@ -87,10 +87,14 @@ export function createB2bSigninLink({ store, makeLink, send, appUrl, now = () =>
     await store.setLinkTimes(id, [...keep(times, t), t]);
 
     const org = await store.orgByTenant(tenantId);
-    if (!org || org.signIn !== 'emailLink' || !contractActive(org, t)) return json(SENT);
-    const admin = await store.admin(org.orgId, id);
+    if (!org || org.signIn !== 'emailLink') return json(SENT);
+    const running = contractActive(org, t);
+    const admin = running ? await store.admin(org.orgId, id) : null;
     const seat = admin ? null : await store.member(org.orgId, id);
-    if (!admin && !(seat && (seat.status === 'invited' || seat.status === 'active'))) return json(SENT);
+    // An ended seat keeps 30 days to look back and download (B2B 25), also after the contract ends.
+    const readOnly = !!(seat && seat.status === 'ended' && seat.uid && seat.deleteAfter > t);
+    const open = running && seat && (seat.status === 'invited' || seat.status === 'active');
+    if (!admin && !open && !readOnly) return json(SENT);
 
     try {
       const page = body.page === 'company' ? '/company.html' : '/';
