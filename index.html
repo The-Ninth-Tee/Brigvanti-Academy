@@ -286,6 +286,15 @@ label.fl{display:block;font-size:12px;font-weight:700;margin:0 0 6px;text-transf
 .emh{position:relative;display:grid;place-items:center;width:92px;height:92px;margin:0 auto 8px}
 .emh .emf{position:absolute;inset:0;width:92px;height:92px}
 .ems{position:relative;width:34px;height:34px}
+/* Emblem colours. Dark: section colour on the frame. Light (board B2B light 2): darker shade on a pastel fill. */
+.em{--emf:var(--bg);--ems:var(--line);--emy:var(--ink3)}
+.em.got{--ems:var(--emc);--emy:var(--emc)}
+.em.e0{--emc:var(--tile-sky);--emd:#1D5FA8}
+.em.e1{--emc:var(--tile-coral);--emd:#B4441F}
+.em.e2{--emc:var(--tile-lilac);--emd:#5B3FE0}
+.em.e3{--emc:var(--tile-mint);--emd:#0F7A5C}
+[data-theme="light"] .em{--emf:#FFFFFF;--ems:#B8B4A8}
+[data-theme="light"] .em.got{--emf:var(--emc);--ems:var(--emd);--emy:var(--emd)}
 .sgrp{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--violet-t);margin:22px 0 4px}
 .srow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-top:1.5px solid var(--line);text-align:left;color:var(--ink);font-size:15px}
 .srow>span:first-child{flex:1;min-width:0}
@@ -305,6 +314,7 @@ label.fl{display:block;font-size:12px;font-weight:700;margin:0 0 6px;text-transf
 .dsteps .row{margin-top:10px}
 .dn{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--on-lime);font-weight:800;font-size:14px}
 .dn.d{background:var(--rose);color:#0B0B14}
+[data-theme="light"] .dn.d{color:#FFFFFF}
 .card.ended{border-color:var(--amber-d)}
 .card.ended .eyebrow{color:var(--amber-d)}
 .card.ended p{margin:6px 0 0;color:var(--ink2)}
@@ -1887,11 +1897,10 @@ const BSYM={
  careful:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>'
 };
 function vBadgesB2B(){
-  const tone=['--tile-sky','--tile-coral','--tile-lilac','--tile-mint'];
-  const em=(b,fi)=>{const got=!!(S.badges&&S.badges[b.id]),col=got?`var(${tone[fi%tone.length]})`:'var(--line)';
-    return `<div class="em${got?' got':''}" title="${esc(b.d)}"><span class="emh">
-      <svg class="emf" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l40 23v46L50 96 10 73V27z" style="fill:var(--bg);stroke:${col}" stroke-width="5"${got?'':' stroke-dasharray="8 6"'}/></svg>
-      <svg class="ems" viewBox="0 0 24 24" fill="none" style="stroke:${got?col:'var(--ink3)'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BSYM[b.id]||''}</svg></span>
+  const em=(b,fi)=>{const got=!!(S.badges&&S.badges[b.id]);
+    return `<div class="em e${fi%4}${got?' got':''}" title="${esc(b.d)}"><span class="emh">
+      <svg class="emf" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l40 23v46L50 96 10 73V27z" style="fill:var(--emf);stroke:var(--ems)" stroke-width="5"${got?'':' stroke-dasharray="8 6"'}/></svg>
+      <svg class="ems" viewBox="0 0 24 24" fill="none" style="stroke:var(--emy)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BSYM[b.id]||''}</svg></span>
       <b>${esc(b.n)}</b><span class="sr">${got?'Earned.':'Not earned yet.'} ${esc(b.d)}</span></div>`;};
   return shell(`<h1>Your badges</h1>
   <p class="lede">You have earned ${earnedCount()} of ${BADGES.length}. Each badge rewards real work.</p>

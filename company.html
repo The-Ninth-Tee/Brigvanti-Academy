@@ -7,6 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0B14">
 <link rel="icon" href="/Icons/favicon-32.png" sizes="32x32">
+<script>try{if(localStorage.getItem('brigvanti_theme')==='light'){document.documentElement.setAttribute('data-theme','light');document.querySelector('meta[name="theme-color"]').content='#FAFAF7';}}catch(e){}</script>
 <style>
 @font-face{
   font-family:"Bricolage Grotesque";
@@ -20,16 +21,25 @@
   src:url(/fonts/bricolage-grotesque-latin-ext.woff2) format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
-/* Theme B, dark. Same tokens as index.html. */
+/* Theme B. Dark is the default. Light applies through <html data-theme="light">, with the learner app's light tokens. */
 :root{
   --ink:#F5F5F7; --ink2:#B9B9C6; --ink3:#8C8CA0;
   --bg:#0B0B14; --card:#15151F; --soft:#1E1E2B; --line:#2E2E40;
   --lime:#C6F432; --lime-h:#DDFB7A; --on-lime:#0B0B14;
   --violet:#7357F6; --violet-t:#B3A1FF; --violet-l:#221C45; --lilac:#DCD3FF;
   --sky:#C7E3FF; --coral:#FFC9B8; --amber:#FBBF24; --rose:#FF8A8A;
+  --rose-l:#2E1518; --on-rose:#0B0B14; --soft-ink:#DCD3FF; --mark:#C6F432; --drop:#11111A;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --display:"Bricolage Grotesque",var(--sans);
   color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --ink:#0B0B14; --ink2:#4A4A58; --ink3:#6B6B7B;
+  --bg:#FAFAF7; --card:#FFFFFF; --soft:#F1F0EA; --line:#E4E2DA;
+  --violet:#5B3FE0; --violet-t:#5B3FE0; --violet-l:#EEEAFF;
+  --amber:#92400E; --rose:#DC2626;
+  --rose-l:#FEF2F2; --on-rose:#FFFFFF; --soft-ink:#3B2A99; --mark:#5B3FE0; --drop:#F1F0EA;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5}
@@ -43,7 +53,7 @@ p{margin:0 0 16px;color:var(--ink2)}
 .lead{margin:0 0 28px;font-size:17px;line-height:1.45;max-width:760px}
 .small{font-size:14px;line-height:1.45}
 .muted{color:var(--ink3)}
-.back{display:inline-block;margin-bottom:14px;color:var(--lime);font-size:15px;background:none;border:0;padding:0;font-weight:700;cursor:pointer;font-family:inherit}
+.back{display:inline-block;margin-bottom:14px;color:var(--mark);font-size:15px;background:none;border:0;padding:0;font-weight:700;cursor:pointer;font-family:inherit}
 
 /* Sign-in panel */
 .wrap{min-height:100vh;display:grid;place-items:center;padding:40px 16px}
@@ -60,7 +70,7 @@ p{margin:0 0 16px;color:var(--ink2)}
 .btn:hover{background:var(--lime-h);text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--violet-t);font-weight:700}
 .btn.ghost:hover{background:var(--violet-l)}
-.btn.danger{background:var(--rose);color:#0B0B14}
+.btn.danger{background:var(--rose);color:var(--on-rose)}
 .btn[disabled]{opacity:.55;cursor:default}
 .btn.block{display:flex;width:100%}
 .btn.block + .btn.block{margin-top:12px}
@@ -73,8 +83,8 @@ input:focus,select:focus{border-color:var(--violet-t);outline:none}
 .warn{margin:8px 0 0;font-size:13px;color:var(--amber)}
 .row-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
 .row-form .grow{flex:1 1 220px;min-width:0}
-.msg{margin:16px 0 0;padding:12px 14px;border-radius:14px;font-size:14px;background:var(--violet-l);color:var(--lilac)}
-.msg.err{background:#2E1518;color:var(--rose)}
+.msg{margin:16px 0 0;padding:12px 14px;border-radius:14px;font-size:14px;background:var(--violet-l);color:var(--soft-ink)}
+.msg.err{background:var(--rose-l);color:var(--rose)}
 .msg:empty{display:none}
 .note{margin:24px 0 0;padding-top:16px;border-top:1.5px solid var(--line);font-size:13px;color:var(--ink3)}
 
@@ -88,21 +98,26 @@ input:focus,select:focus{border-color:var(--violet-t);outline:none}
 .nav button::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
 .nav button:hover{background:var(--soft)}
 .nav button[aria-current=page]{font-weight:700;color:var(--ink);background:var(--violet-l)}
-.nav button[aria-current=page]::before{background:var(--lime)}
+.nav button[aria-current=page]::before{background:var(--mark)}
 .nav button[disabled]{color:var(--ink3);cursor:default;background:transparent}
 .spacer{flex:1;min-height:24px}
 .card-co{background:var(--soft);border-radius:16px;padding:14px;margin-bottom:12px}
 .card-co b{display:block;font-size:14px}
 .card-co p{margin:6px 0 0;font-size:13px}
-.privacy{background:var(--violet-l);border-radius:16px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.45;color:var(--lilac)}
+.privacy{background:var(--violet-l);border-radius:16px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.45;color:var(--soft-ink)}
+.sw-row{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--ink)}
+.sw{width:52px;height:30px;border-radius:999px;border:1.5px solid #8C8CA0;background:var(--soft);padding:3px;display:flex;justify-content:flex-start;flex:none;cursor:pointer}
+.sw i{width:22px;height:22px;border-radius:50%;background:var(--ink2)}
+.sw[aria-pressed="true"]{border-color:#7357F6;background:#7357F6;justify-content:flex-end}
+.sw[aria-pressed="true"] i{background:#FFFFFF}
 .logout{display:block;min-height:40px;padding:0 12px;color:var(--ink2);font:inherit;font-size:14px;background:none;border:0;text-align:left;cursor:pointer}
 .main{flex:1;min-width:0;padding:40px 56px 64px}
 
 .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:24px;min-width:0}
 .box{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:24px;min-width:0}
-.box.soft{background:var(--violet-l);border-color:var(--violet-l);color:var(--lilac)}
-.box.soft p{color:var(--lilac)}
+.box.soft{background:var(--violet-l);border-color:var(--violet-l);color:var(--soft-ink)}
+.box.soft p{color:var(--soft-ink)}
 .box.soft h2{color:var(--ink)}
 .box.hi{border-color:var(--violet)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
@@ -133,12 +148,13 @@ input:focus,select:focus{border-color:var(--violet-t);outline:none}
 .cols .v{font-size:12px;color:var(--ink2)}
 .cols .c{width:100%;border-radius:8px 8px 0 0;background:var(--violet);min-height:2px}
 .cols .c.now{background:var(--lime)}
+[data-theme="light"] .cols .c.now{background:#3B2A99}
 .cols .c.hidden{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,var(--line) 6px 12px);height:40px}
 .cols .m{font-size:13px;color:var(--ink3)}
 .inline{background:var(--soft);border-radius:16px;padding:16px;margin:8px 0 12px}
 .inline p{margin:0 0 12px}
 .inline .acts{display:flex;gap:12px;flex-wrap:wrap}
-.drop{border:1.5px dashed var(--violet);border-radius:16px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#11111A;text-align:center}
+.drop{border:1.5px dashed var(--violet);border-radius:16px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--drop);text-align:center}
 .vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
 .sample{font-family:ui-monospace,Menlo,Consolas,monospace}
 .steps > div{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1.5px solid var(--line)}
@@ -477,7 +493,17 @@ function sidebar(){
     <div class="spacer"></div>
     ${c ? `<div class="card-co"><b>${esc(c.name)}</b><p>${fmtNum(c.seats)} seats, contract until ${fmtDate(c.contractEnd)}</p></div>` : ''}
     <div class="privacy">You see totals and averages only. No figure shows for a department under 10 people, or any other group under 5.</div>
+    <div class="sw-row"><span id="lmLbl">Light mode</span><button class="sw" type="button" data-theme-toggle aria-pressed="${isLight() ? 'true' : 'false'}" aria-labelledby="lmLbl"><i></i></button></div>
     <button class="logout" type="button" data-act="logout">Log out</button></aside>`;
+}
+const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+// Same key as the learner app, so one device keeps one choice. Changes in place, so the page does not re-render.
+function toggleTheme(btn){
+  const light = !isLight();
+  if (light) document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
+  store.set('brigvanti_theme', light ? 'light' : 'dark');
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? '#FAFAF7' : '#0B0B14';
+  btn.setAttribute('aria-pressed', light ? 'true' : 'false');
 }
 const navActive = (k) => S.screen === k || (k === 'seats' && (S.screen === 'upload' || S.screen === 'check'));
 
@@ -713,7 +739,7 @@ function vSettings(){
   const depts = S.depts ? S.depts.departments : c.departments.map((name) => ({ name, people: 0 }));
   const small = depts.filter((d) => d.people > 0 && d.people < 10).sort((a, b) => a.people - b.people);
   const advice = small.length >= 2 ? `<div class="inline" style="background:var(--violet-l);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-      <p style="margin:0;color:var(--lilac)">${esc(small[0].name)} and ${esc(small[1].name)} each have fewer than 10 people, so their averages stay hidden. Merge them to see one average.</p>
+      <p style="margin:0;color:var(--soft-ink)">${esc(small[0].name)} and ${esc(small[1].name)} each have fewer than 10 people, so their averages stay hidden. Merge them to see one average.</p>
       <button class="btn ghost" type="button" data-merge-pair="${esc(small[0].name)}" data-into="${esc(small[1].name)}">Merge ${esc(small[0].name)} and ${esc(small[1].name)}</button></div>` : '';
   const row = (d) => {
     const o = S.open && S.open.name === d.name ? S.open : null;
@@ -805,6 +831,7 @@ document.addEventListener('click', async (ev) => {
   const t = ev.target.closest('button,[data-nav]');
   if (!t || t.disabled) return;
   const d = t.dataset;
+  if ('themeToggle' in d) { toggleTheme(t); return; }
   if (d.goView) { S.busy = false; showPanel(d.goView); return; }
   if (d.nav) { if (d.nav === 'seats') S.flash = null; go(d.nav); return; }
   if (d.remove) { S.open = { kind: 'remove', id: d.remove }; refresh(); return; }
