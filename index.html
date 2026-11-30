@@ -3034,6 +3034,8 @@ window.brigvantiApp={
   b2bShow(){ S.signed=false; LAST=-1; render(); },
   onSignedOut(){
     RM.loaded=false;RM.devices=[];
+    /* The next account in this tab must not inherit this plan, for example an ended company seat. */
+    COACH.plan=null;COACH.left=null;COACH.refresh=null;COACH.at=0;
     S=fresh();V={};LAST=-1;NAV=[];render();
   },
   /* A change arrived from another device. Merge in its progress, keep our own
