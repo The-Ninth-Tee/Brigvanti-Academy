@@ -98,10 +98,11 @@ The Microsoft tenant check (`microsoft_tenant_*`) needs a separate run with `SIG
 
 **Before the deploy**
 
-1. **Identity Platform upgrade.** Firebase console of `brigvanti-academy` > Authentication. On 26 November 2026 the title read only "Authentication", so live is not upgraded yet. Blocking functions and tenants need the upgrade. Treat it as one-way: Google does not document a way back. Google states that apps keep working without changes. Cost: free up to 50,000 monthly active users for email, Google and Microsoft sign-in. SAML and OIDC are free up to 50 monthly active users per project, then $0.015 each. Upgrade under Authentication > Settings, then check that the title reads **Authentication with Identity Platform**.
-2. **Compute account and roles.** Done on 26 November 2026. The Compute Engine API was switched on, which created `951390386116-compute@developer.gserviceaccount.com`, and it holds **Cloud Build Service Account** and **Cloud Datastore User**. Check under IAM & Admin > IAM that both roles are still there. Never let the first deploy create this account itself: in the test project, that first deploy failed on the missing roles.
-3. Have a new test address ready for a B2C sign-up, one that has never signed up before.
-4. Plan a full B2C regression pass right after the upgrade, before the deploy: sign up, sign in, password reset, Delete my account, on 375 px and 1280 px.
+1. **Identity Platform upgrade.** Firebase console of `brigvanti-academy` > Authentication. Done on 30 November 2026. Blocking functions and tenants need the upgrade. Treat it as one-way: Google does not document a way back. Google states that apps keep working without changes. Cost: free up to 50,000 monthly active users for email, Google and Microsoft sign-in. SAML and OIDC are free up to 50 monthly active users per project, then $0.015 each. Upgrade under Authentication > Settings, then check that the title reads **Authentication with Identity Platform**.
+2. **Allow tenants.** Google Cloud console of `brigvanti-academy` > Identity Platform > Tenants > Settings > Security: switch on **Allow tenants**. Without it, creating a company tenant fails with `auth/invalid-project-id`. Done on 30 November 2026. Leave **Enable create (sign-up)** under User actions ticked, because it is project-wide.
+3. **Compute account and roles.** Done on 26 November 2026. The Compute Engine API was switched on, which created `951390386116-compute@developer.gserviceaccount.com`, and it holds **Cloud Build Service Account** and **Cloud Datastore User**. Check under IAM & Admin > IAM that both roles are still there. Never let the first deploy create this account itself: in the test project, that first deploy failed on the missing roles.
+4. Have a new test address ready for a B2C sign-up, one that has never signed up before.
+5. Plan a full B2C regression pass right after the upgrade, before the deploy: sign up, sign in, password reset, Delete my account, on 375 px and 1280 px.
 
 **Deploy**
 
@@ -116,7 +117,7 @@ npx firebase-tools@15 deploy --only functions --project live
 2. Sign up on the live app with the new test address. The sign-up must work as before.
 3. `npx firebase-tools@15 functions:log --only seatgate --project live 2>&1 | grep result | tail -5` must show `consumer_pass`.
 4. Sign in with an existing B2C account. It must work. Signing in never runs `seatgate`.
-5. Delete the test account through Delete my account.
+5. Delete the test account in Firebase console > Authentication > Users. Delete my account is not on the Account page until the first area is scanned. The daily `account-sweep` removes the leftover data.
 
 **Rollback**
 
