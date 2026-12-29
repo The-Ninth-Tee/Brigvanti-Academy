@@ -1385,15 +1385,19 @@ function goScan(){
 }
 
 /* ---------- 0. access ---------- */
+/* Visitors from the short links are usually new, so they see the scan and Create account first. */
+const FROM_CAMPAIGN=['instagram','youtube'].includes(new URLSearchParams(location.search).get('utm_source'));
 function vAccess(){
   if(B2B.tenant)return vCompanyAccess();
+  if(FROM_CAMPAIGN&&!S.authMode)S.authMode='up';
   return `<div class="app"><div style="padding:56px 0 20px">
     <div class="hero-logo"><span class="emblem" role="img" aria-label="Brigvanti emblem"></span></div>
     <p class="wordmark">Brigvanti</p>
-    <h1>Build real AI skill on your own work</h1>
-    <p class="lede">Short assignments built on the tasks you already do. Your coach guides you. Nothing here is a test you can fail.</p>
+    ${FROM_CAMPAIGN?`<h1>Start your free AI skills scan</h1>
+    <p class="lede">See where you stand in seven areas. Your level is advice, not a grade. Create a free account to begin.</p>`:`<h1>Build real AI skill on your own work</h1>
+    <p class="lede">Short assignments built on the tasks you already do. Your coach guides you. Nothing here is a test you can fail.</p>`}
   </div>
-  ${installCard()}
+  ${FROM_CAMPAIGN?'':installCard()}
   <div class="card">
     <button class="sso" onclick="signIn('google')">
       <span class="g" style="background:#4285F4">G</span>Continue with Google</button>
