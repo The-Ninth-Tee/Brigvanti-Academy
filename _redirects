@@ -1,1 +1,5 @@
 # /ig and /yt are counted short links. They run in netlify/functions/link.mjs.
+
+# Google and Microsoft sign-in run on our own domain, so the sign-in screen names app.brigvanti.com.
+/__/auth/*      https://brigvanti-academy.firebaseapp.com/__/auth/:splat      200
+/__/firebase/*  https://brigvanti-academy.firebaseapp.com/__/firebase/:splat  200
