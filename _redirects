@@ -1,5 +1,1 @@
-# Short tracked link for the Instagram bio. Instagram shows this short URL instead of the long UTM one.
-/ig  /?utm_source=instagram&utm_medium=social&utm_campaign=bio  302
-
-# Short tracked link for YouTube channel and video descriptions.
-/yt  /?utm_source=youtube&utm_medium=social&utm_campaign=description  302
+# /ig and /yt are counted short links. They run in netlify/functions/link.mjs.
