@@ -11,3 +11,7 @@
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Firebase sign-in helper files, served from Netlify instead of through the proxy. Same cache time as Firebase.
+/__/auth/*
+  Cache-Control: public, max-age=1800

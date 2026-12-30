@@ -1,5 +1,8 @@
 # /ig and /yt are counted short links. They run in netlify/functions/link.mjs.
 
 # Google and Microsoft sign-in run on our own domain, so the sign-in screen names app.brigvanti.com.
+# The large helper files sit in __/auth/ and Netlify serves them directly, because a file wins over this rule.
+# Only /__/auth/handler still goes to Firebase, because Firebase fills in the POST body there.
+# tool/update-auth-helper.mjs refreshes the files.
 /__/auth/*      https://brigvanti-academy.firebaseapp.com/__/auth/:splat      200
 /__/firebase/*  https://brigvanti-academy.firebaseapp.com/__/firebase/:splat  200
