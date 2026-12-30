@@ -1140,6 +1140,15 @@ check('company.html warns at every free text field and never re-renders while ty
   assert.ok(!/\bL[1-4]\b/.test(s), 'no numbered levels');
 });
 
+check('the Dutch dashboard texts keep every value, the privacy promises and the level names', () => {
+  const box = {};
+  new Function('window', read('content/brigvanti-company.nl.js'))(box);
+  const d = box.BRIG_COMPANY_NL, marks = (x) => (x.match(/\{\d+\}/g) || []).sort().join();
+  for (const [en, nl] of Object.entries(d)) { assert.ok(nl, en); assert.equal(marks(nl), marks(en), en); }
+  assert.deepEqual(['No level yet', 'Aware', 'Explorer', 'Integrator', 'Creator'].map((x) => d[x]), ['Nog geen niveau', 'Beginner', 'Ontdekker', 'Professional', 'Expert']);
+  assert.match(d["You see totals and averages only. You never see anyone's answers, work or level."], /nooit iemands antwoorden, werk of niveau/);
+  assert.match(d['It does not certify anyone. This report is not legal advice. Check with your own legal advisor.'], /geen juridisch advies/);
+});
 check('company.html shows levels by name, explains hidden figures and keeps the PDF button as coming', () => {
   const s = read('company.html');
   assert.ok(/const LEVELS = \['No level yet', 'Aware', 'Explorer', 'Integrator', 'Creator'\]/.test(s));
