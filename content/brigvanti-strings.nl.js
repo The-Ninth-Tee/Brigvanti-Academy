@@ -98,6 +98,8 @@ window.BRIG_STRINGS = {
 "Hide password": "Wachtwoord verbergen",
 "Show password": "Toon wachtwoord",
 "Create account": "Account aanmaken",
+"Start your free AI skills scan": "Doe gratis de AI-skillscan",
+"See where you stand in seven areas. Your level is advice, not a grade. Create a free account to begin.": "Ontdek waar je staat in zeven gebieden. Je niveau is een advies, geen cijfer. Maak een gratis account aan om te beginnen.",
 "Already have an account?": "Heb je al een account?",
 "New to Brigvanti?": "Nieuw bij Brigvanti?",
 "Create one": "Maak een account aan",
