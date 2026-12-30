@@ -629,12 +629,63 @@ function vReport(){
       ${row(t('Areas covered'), t`${p.areasCovered || 0} of 7 areas`)}
       ${row(t('Average level, advisory'), isHidden(s.companyLevel) ? t('Hidden, fewer than 10 people') : LEVELS[s.companyLevel.level])}
     </div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px"><button class="btn" type="button" disabled>Download report as PDF</button><span class="small muted">Coming soon</span></div></section>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px"><button class="btn" type="button" data-act="reportPdf">Download report as PDF</button><span class="small muted">A print window opens. Choose Save as PDF.</span></div></section>
     <section class="box"><h2>Good to know</h2>
       <p>Article 4 of the EU AI Act asks you to take measures for AI literacy. This report shows the measures and their use.</p>
       <p>An area counts as covered when at least 5 people scanned it. Levels come from each person’s own scan.</p>
       <p style="margin:0">It does not certify anyone. This report is not legal advice. Check with your own legal advisor.</p></section>
   </div>`;
+}
+
+/* The Article 4 report as a two page A4 document. Wording approved by Robbie on 30 December 2026.
+   It opens the print window from a hidden frame, so no data leaves the browser. */
+function reportDoc(){
+  const { company: c, stats: s } = S.overview, p = s.period || {};
+  const hid = t('Hidden'), num = (v) => shown(v) ?? hid;
+  const start = new Date(c.contractStart).toISOString().slice(0, 7).replace('-', '');
+  const month = (k) => new Date(Date.UTC(+k.slice(0, 4), +k.slice(4) - 1, 1)).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const fact = (v, label) => `<div><b>${v}</b>${label}</div>`;
+  const area = ([id, name]) => {
+    const v = s.areas[id] || { hidden: true };
+    return `<tr><td>${esc(name)}</td><td>${isHidden(v) ? '' : `<div class="bar"><i style="width:${v.level * 25}%"></i></div>`}</td><td class="r">${isHidden(v) ? hid : LEVELS[v.level]}</td></tr>`;
+  };
+  const list = (a) => `<ul>${a.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  const foot = (n) => `<div class="ft"><span>${t('Brigvanti is made by The Ninth Tee, Amsterdam. Chamber of Commerce 98566903. support@theninthtee.eu')}</span><span>${n} / 2</span></div>`;
+  const css = `@font-face{font-family:B;font-weight:200 800;src:url(${location.origin}/fonts/bricolage-grotesque-latin.woff2) format("woff2")}
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0B0B14;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{width:210mm;height:296mm;padding:0 18mm 24mm;position:relative;break-after:page;overflow:hidden}.pg:last-child{break-after:auto}
+.top{background:#C6F432;margin:0 -18mm;padding:13mm 18mm 11mm}.br{display:flex;align-items:center;gap:9px;font:800 15pt B}.br img{width:30px}
+h1{font:800 30pt/1 B;letter-spacing:-.02em;margin:11mm 0 3mm}h2{font:800 15pt/1.15 B;margin:9mm 0 2.5mm}p{margin:0 0 2mm;max-width:165mm}
+.meta{display:flex;gap:14mm}.meta b{display:block}.k{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid;border-bottom:2px solid}.k div{padding:4mm 3mm 4mm 0}.k b{display:block;font:800 23pt/1.1 B}
+table{width:100%;border-collapse:collapse}th{text-align:left;border-bottom:2px solid;padding:1.8mm 0}td{border-bottom:1px solid #c9c9d2;padding:2.1mm 0}.r{text-align:right}
+.bar{width:52mm;height:3mm;background:#e4e4ea}.bar i{display:block;height:100%;background:#7357F6}ul{margin:0;padding-left:5mm}li{margin-bottom:1.6mm}
+.ft{position:absolute;left:18mm;right:18mm;bottom:10mm;font-size:8.5pt;color:#4A4A58;border-top:1px solid #c9c9d2;padding-top:2.5mm;display:flex;justify-content:space-between}`;
+  const months = s.perMonth.filter((m) => m.month >= start);
+  return `<!doctype html><html lang="${NL ? 'nl' : 'en'}"><head><meta charset="utf-8"><title>${t('Article 4 report')} ${esc(c.name)}</title><style>${css}</style></head><body>
+<section class="pg"><div class="top"><div class="br"><img src="${location.origin}/Icons/app-icon-192.png" alt="">Brigvanti</div><h1>${t('AI literacy measures')}</h1>
+<div class="meta"><div><b>${esc(c.name)}</b>${t('Article 4 report')}</div><div><b>${t('Period')}</b>${t`${fmtDate(c.contractStart)} to ${fmtDate(s.asOf)}`}</div><div><b>${t('Contract')}</b>${t`${fmtNum(c.seats)} seats, until ${fmtDate(c.contractEnd)}`}</div></div></div>
+<h2>${t('What the company did')}</h2><p>${t`${esc(c.name)} gave its staff access to Brigvanti. Staff scan their AI skills in seven areas and practise on tasks from their own work. An AI coach gives feedback. It advises and never gives a score.`}</p>
+<h2>${t('Access and use')}</h2><div class="k">${fact(fmtNum(s.seats.assigned), t('Staff with a seat'))}${fact(num(s.seats.inUse), t('Staff who started training'))}${fact(num(p.assignments), t('Assignments handed in'))}${fact(`${p.areasCovered || 0} / 7`, t('Areas covered'))}</div>
+<h2>${t('Use per month')}</h2><table><tr><th>${t('Month')}</th><th class="r">${t('Active people')}</th><th class="r">${t('Assignments')}</th></tr>${months.map((m) => `<tr><td>${month(m.month)}</td><td class="r">${num(m.active)}</td><td class="r">${num(m.assignments)}</td></tr>`).join('')}</table>${foot(1)}</section>
+<section class="pg" style="padding-top:12mm"><h2 style="margin-top:0">${t('Average level per area')}</h2><p>${isHidden(s.companyLevel) ? t('The company average is hidden, because fewer than 10 people have a level.') : t`The company average is ${LEVELS[s.companyLevel.level]}.`} ${t('A level is advice. It comes from each person’s own scan and practice.')}</p>
+<table><tr><th>${t('Area')}</th><th></th><th class="r">${t('Average level, advisory')}</th></tr>${Object.entries(AREAS).map(area).join('')}</table>
+<h2>${t('What the training is built on')}</h2>${list([t('DigComp 3.0, the digital competence framework of the European Commission'), t('The UNESCO AI competency frameworks'), t('Article 4 of the EU AI Act, as changed by Regulation (EU) 2026/1744')])}
+<h2>${t('How to read this report')}</h2>${list([t('This report records measures and their use. It is not a certificate and not legal proof that the company meets the AI Act.'), t('It holds no personal data. A figure stays hidden when the group is under 5 people. Levels show from 10 people with a level.'), t('An area counts as covered when at least 5 people scanned it. Levels are self reported. They must not be used for decisions about individuals.'), t('This report is not legal advice. Check with your own legal advisor.')])}<p style="margin-top:7mm">${t`Made on ${fmtDate(Date.now())}.`}</p>${foot(2)}</section></body></html>`;
+}
+function printReport(){
+  const old = $('reportFrame'); if (old) old.remove();
+  const f = document.createElement('iframe');
+  f.id = 'reportFrame'; f.title = t('Article 4 report'); f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  f.onload = async () => {
+    try { await f.contentDocument.fonts.ready; } catch (e) {}
+    // Browsers name the PDF after the page title, so the page borrows the report title while the window is open.
+    const title = document.title; document.title = f.contentDocument.title;
+    f.contentWindow.focus(); f.contentWindow.print();
+    setTimeout(() => { document.title = title; }, 1000);
+  };
+  f.srcdoc = reportDoc();
+  document.body.appendChild(f);
 }
 
 /* Seats */
@@ -887,6 +938,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'microsoft' || a === 'google') return oauth(a);
   if (a === 'logout') { await signOut(auth); S.admin = null; S.overview = null; S.view = 'loading'; showPanel(S.company ? 'signin' : 'noLink'); return; }
   if (a === 'back') return back();
+  if (a === 'reportPdf') { printReport(); return; }
   if (a === 'cancel') { S.open = null; refresh(); return; }
   if (a === 'openAdd') { S.open = { kind: 'add' }; refresh(); const i = $('addEmail'); if (i) i.focus(); return; }
   if (a === 'allGood') { S.open = { kind: 'allGood' }; refresh(); return; }
