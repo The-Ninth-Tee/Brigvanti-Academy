@@ -1,0 +1,4 @@
+# The website is static. Run python3 build.py before a deploy; public/ is what goes live.
+[build]
+  publish = "public"
+  command = "python3 build.py --strict"

@@ -1,0 +1,12 @@
+# Links that used to open the app on brigvanti.com go to the app's own address.
+/ig          https://app.brigvanti.com/ig            302
+/yt          https://app.brigvanti.com/yt            302
+/company     https://app.brigvanti.com/company       301
+/company.html https://app.brigvanti.com/company.html 301
+/  b2b=:v     https://app.brigvanti.com/?b2b=:v      302!
+/  page=:v    https://app.brigvanti.com/?page=:v     302!
+/  pay=:v     https://app.brigvanti.com/?pay=:v      302!
+/  remind=:v  https://app.brigvanti.com/?remind=:v   302!
+/legal/*     https://app.brigvanti.com/legal/:splat  301
+/scan        https://app.brigvanti.com/?utm_source=website&utm_medium=web&utm_campaign=scan 302
+/nl/*        /nl/404.html                            404

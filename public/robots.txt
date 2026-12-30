@@ -1,0 +1,5 @@
+# Search engines and AI crawlers may read the whole website.
+User-agent: *
+Allow: /
+
+Sitemap: https://brigvanti.com/sitemap.xml

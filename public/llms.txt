@@ -1,0 +1,20 @@
+# Brigvanti
+
+> Brigvanti is an AI literacy app for adults and businesses, made by The Ninth Tee in Amsterdam. People scan their AI skills in 7 areas and practise them on tasks from their own work. An AI coach gives feedback.
+
+- A level is advice. It is not an assessment, a certificate or a qualification.
+- The AI coach never scores a learner. Fixed questions, a real task and the learner's own confirmation decide a level.
+- The framework has 7 areas, 29 skills and 4 levels: Aware, Explorer, Integrator and Creator. It builds on DigComp 3.0, the UNESCO AI competency frameworks and Article 4 of the EU AI Act. These organisations did not review or approve it.
+- Free: scan all 7 areas and practise in Foundations, Prompting & interaction and Responsible use, with up to 10 coached assignments a month.
+- Plus: practise in all 7 areas, with up to 150 coached assignments a month. It costs €13.99 a month or €89.99 a year, including VAT.
+- Companies: from 20 seats, with contracts of 6 or 12 months. An employer sees totals and averages only. The first companies are in preparation.
+- Languages: English and Dutch.
+
+## Pages
+
+- [Brigvanti for you](https://brigvanti.com/): what the app does, prices and common questions
+- [Brigvanti for companies](https://brigvanti.com/companies/): the company plan, the dashboard and Article 4
+- [How it works](https://brigvanti.com/how-it-works/): the 7 areas, 29 skills and 4 levels
+- [What is AI literacy?](https://brigvanti.com/ai-literacy/): a plain explanation with sources
+- [Dutch website](https://brigvanti.com/nl/)
+- [The app](https://app.brigvanti.com/)
