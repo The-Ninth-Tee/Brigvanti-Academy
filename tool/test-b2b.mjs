@@ -1140,11 +1140,23 @@ check('company.html warns at every free text field and never re-renders while ty
   assert.ok(!/\bL[1-4]\b/.test(s), 'no numbered levels');
 });
 
-check('company.html shows levels by name, explains hidden figures and keeps the PDF button as coming', () => {
+check('the Dutch dashboard texts keep every value, the privacy promises and the level names', () => {
+  const box = {};
+  new Function('window', read('content/brigvanti-company.nl.js'))(box);
+  const d = box.BRIG_COMPANY_NL, marks = (x) => (x.match(/\{\d+\}/g) || []).sort().join();
+  for (const [en, nl] of Object.entries(d)) { assert.ok(nl, en); assert.equal(marks(nl), marks(en), en); }
+  assert.deepEqual(['No level yet', 'Aware', 'Explorer', 'Integrator', 'Creator'].map((x) => d[x]), ['Nog geen niveau', 'Beginner', 'Ontdekker', 'Professional', 'Expert']);
+  assert.match(d["You see totals and averages only. You never see anyone's answers, work or level."], /nooit iemands antwoorden, werk of niveau/);
+  assert.match(d['It does not certify anyone. This report is not legal advice. Check with your own legal advisor.'], /geen juridisch advies/);
+});
+check('company.html shows levels by name, explains hidden figures and prints the Article 4 report without personal data', () => {
   const s = read('company.html');
   assert.ok(/const LEVELS = \['No level yet', 'Aware', 'Explorer', 'Integrator', 'Creator'\]/.test(s));
   assert.ok(/This report is not legal advice\./.test(s) && !/not a lawyer/i.test(s));
-  assert.ok(/<button class="btn" type="button" disabled>Download report as PDF<\/button><span class="small muted">Coming soon<\/span>/.test(s));
+  assert.ok(/<button class="btn" type="button" data-act="reportPdf">Download report as PDF<\/button>/.test(s));
+  const doc = s.slice(s.indexOf('function reportDoc'), s.indexOf('function printReport'));
+  assert.ok(/not a certificate and not legal proof/.test(doc) && /This report is not legal advice/.test(doc) && /not be used for decisions about individuals/.test(doc));
+  assert.ok(!/S\.seats|S\.unseated|S\.admins|email/.test(doc.replace(/support@theninthtee\.eu/g, '')), 'the report never reads the seat list or an email address');
   assert.ok(/It never shows who signed in, what they did or their level/.test(s));
   assert.ok(!/firstSignInAt[^}]*seats/.test(s.slice(s.indexOf('function vSeats'), s.indexOf('/* Upload, DS8 */'))), 'the seat list shows no sign-in data');
 });

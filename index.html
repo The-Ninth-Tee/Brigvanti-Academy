@@ -1385,8 +1385,11 @@ function goScan(){
 }
 
 /* ---------- 0. access ---------- */
-/* Visitors from the short links are usually new, so they see the scan and Create account first. */
-const FROM_CAMPAIGN=['instagram','youtube'].includes(new URLSearchParams(location.search).get('utm_source'));
+/* Visitors from the website and the short links are usually new, so they see the scan and Create account first.
+   A device where a personal account signed in before gets the normal sign-in screen. The company route never gets here. */
+const KNOWN_KEY='brigvanti_known';
+const knownDevice=()=>{try{return localStorage.getItem(KNOWN_KEY)==='1';}catch(e){return false;}};
+let FROM_CAMPAIGN=['instagram','youtube','website'].includes(new URLSearchParams(location.search).get('utm_source'))&&!knownDevice();
 function vAccess(){
   if(B2B.tenant)return vCompanyAccess();
   if(FROM_CAMPAIGN&&!S.authMode)S.authMode='up';
@@ -3031,6 +3034,8 @@ function doExit(){ V.leaving=false; render(); signOutUser(); }
    onSignedIn loads the user's stored state; onSignedOut returns to sign in. */
 window.brigvantiApp={
   async onSignedIn(user){
+    try{localStorage.setItem(KNOWN_KEY,'1');}catch(e){}
+    FROM_CAMPAIGN=false;
     await load();
     S.signed=true;
     if(user&&user.email&&!S.email)S.email=user.email;
