@@ -37,6 +37,18 @@ a{color:inherit;text-underline-offset:.18em}
 .links{display:flex;gap:4px;margin-left:auto;align-items:center}
 .links a{padding:10px 12px;text-decoration:none;font-size:.95rem;font-weight:600}.links a:hover,.links a[aria-current]{text-decoration:underline}
 .top .btn{min-height:44px;padding:8px 18px;font-size:.95rem}
+/* header menus */
+.tabs,.links .menu{position:relative}
+.menu summary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 12px;border-radius:999px;font-size:.95rem;font-weight:600;cursor:pointer;list-style:none;white-space:nowrap}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.menu[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.links .menu summary:hover{text-decoration:underline}
+.tabs .menu summary{min-width:44px}.tabs .menu summary:hover{background:var(--line)}
+.menu .drop{position:absolute;right:0;top:calc(100% + 8px);z-index:6;min-width:200px;padding:8px;background:var(--ink);color:var(--paper);border:1.5px solid var(--line);border-radius:14px}
+.menu .drop a{display:block;padding:11px 14px;min-height:44px;border-radius:8px;font-size:.95rem;font-weight:600;line-height:1.4;text-align:left;text-decoration:none;white-space:nowrap}
+.menu .drop a:hover{background:var(--line);text-decoration:none}
+.faq details[id]{scroll-margin-top:90px}
 @media(max-width:900px){.links .opt{display:none}.top .in{gap:10px}.tabs{order:3;width:100%}.tabs a{flex:1;text-align:center}}
 @media(max-width:420px){.top .btn{padding:8px 14px;font-size:.88rem}.brand{font-size:1.25rem}}
 .links .sm{display:none}@media(max-width:900px){.top{position:static}.links .lg{display:none}.links .sm{display:inline}.links a{min-width:44px;text-align:center}}

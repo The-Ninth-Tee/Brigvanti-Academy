@@ -528,6 +528,18 @@
   "page": "home"
  },
  {
+  "en": "More for companies",
+  "page": "home"
+ },
+ {
+  "en": "What does it cost?",
+  "page": "home"
+ },
+ {
+  "en": "Can we start now?",
+  "page": "home"
+ },
+ {
   "en": "Menu",
   "page": "home"
  },
@@ -728,7 +740,7 @@
   "page": "companies"
  },
  {
-  "en": "These are real screens from the company dashboard. The company and the figures are an example. The PDF download is still in preparation.",
+  "en": "These are real screens from the company dashboard. The company and the figures are an example.",
   "page": "companies"
  },
  {
@@ -788,15 +800,7 @@
   "page": "companies"
  },
  {
-  "en": "Can we start now?",
-  "page": "companies"
- },
- {
   "en": "We are preparing our first companies. Fill in the form below, and we will talk through your situation.",
-  "page": "companies"
- },
- {
-  "en": "What does it cost?",
   "page": "companies"
  },
  {

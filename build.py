@@ -16,14 +16,16 @@ def lk(s,/,**u):
 PATHS={'home':('/','/nl/'),'companies':('/companies/','/nl/bedrijven/'),'method':('/how-it-works/','/nl/zo-werkt-het/'),
  'literacy':('/ai-literacy/','/nl/ai-geletterdheid/'),'privacy':('/privacy/','/nl/privacy/')}
 def url(k,l=None): return PATHS[k][0 if (l or L)=='en' else 1]
+def here(k,key): return '' if k==key else url(k)
 def app(c,page=None): return f"{APP}/?utm_source=website&amp;utm_medium=web&amp;utm_campaign={c}{'&amp;page='+page if page else ''}&amp;lang={L}"
 SCAN='Do the free scan'
 def btn(c,cls=''): return f'<a class="btn {cls}" href="{app(c)}">{e(SCAN)}</a>'
 def img(n,alt,w=640,h=1313,lazy=True):
     return f'<img src="/img/{n}.webp" width="{w}" height="{h}" alt="{html.escape(t(alt))}"{" loading=lazy" if lazy else " fetchpriority=high"}>'
 def phone(n,alt,lazy=True): return f'<div class="phone">{img(L+"-"+n,alt,lazy=lazy)}</div>'
+ID={'Can we start now?':' id="start"','What does it cost?':' id="cost"'}
 def faq(items):
-    return '<div class="faq">'+''.join(f'<details><summary>{e(q)}</summary><p>{lk(a,**u)}</p></details>' for q,a,u in items)+'</div>'
+    return '<div class="faq">'+''.join(f'<details{ID.get(q,"")}><summary>{e(q)}</summary><p>{lk(a,**u)}</p></details>' for q,a,u in items)+'</div>'
 def faqld(items):
     return {'@type':'FAQPage','mainEntity':[{'@type':'Question','name':t(q),'acceptedAnswer':{'@type':'Answer','text':re.sub(r'\{\w+\|([^}]+)\}',r'\1',t(a))}} for q,a,u in items]}
 AREAS=[('D1','Foundations','You understand what AI is, how it works and where it goes wrong.',1),
@@ -122,7 +124,7 @@ def companies():
 <section class="paper band"><div class="in"><div class="split"><h2>{e('You see the company, never the person')}</h2><p class="lead">{e('People only practise honestly when nobody watches them. That is why the dashboard holds totals and averages only.')}</p></div>
 <div class="see"><div class="amber"><h3>{e('What you see')}</h3><ul>{''.join(f'<li>{e(x)}</li>' for x in see)}</ul></div><div class="never"><h3>{e('What you never see')}</h3><ul>{''.join(f'<li>{e(x)}</li>' for x in nev)}</ul></div></div></div></section>
 <section class="band" id="article-4"><div class="in"><div class="split"><div><h2>{e('What Article 4 of the AI Act asks')}</h2></div><div><p class="lead">{e('Companies that use AI systems must take measures to support the AI literacy of their staff. The law does not ask you to guarantee a level for each person.')}</p><p>{e('Brigvanti gives you such a measure. The Article 4 report shows how many people had access, how many started and how many assignments they handed in. It holds no personal data and it certifies nobody.')}</p><p>{lk('{r|Read our plain explanation of AI literacy and Article 4.}',r=url('literacy'))}</p></div></div>
-<div class="shot" style="margin-top:clamp(36px,5vw,64px)">{img(L+'-company-report','The Article 4 report in the company dashboard, with the period, seats, assignments and areas covered.',1600,1075)}</div><p class="cap">{e('These are real screens from the company dashboard. The company and the figures are an example. The PDF download is still in preparation.')}</p></div></section>
+<div class="shot" style="margin-top:clamp(36px,5vw,64px)">{img(L+'-company-report','The Article 4 report in the company dashboard, with the period, seats, assignments and areas covered.',1600,1075)}</div><p class="cap">{e('These are real screens from the company dashboard. The company and the figures are an example.')}</p></div></section>
 <section class="band" style="padding-top:0"><div class="in"><h2>{e('The practical details')}</h2><dl class="facts">{''.join(f'<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>' for a,b in facts)}</dl></div></section>
 <section class="band" style="padding-top:0"><div class="in"><h2>{e('Questions from companies')}</h2>{faq(q)}</div></section>
 <section class="coral band close" id="contact"><div class="in"><h2>{e('Tell us about your team')}</h2><p class="lead" style="margin-top:22px">{e('Fill in the form, and we will contact you about an offer, an introduction meeting or both.')}</p>{form()}</div></section>'''
@@ -190,14 +192,14 @@ def shell(key,data):
 <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"></head><body>
 <a class="skip" href="#main">{e('Skip to the content')}</a>
 <header class="top"><div class="in"><a class="brand" href="{url('home')}"><img src="/img/logo.png" width="38" height="38" alt="">Brigvanti</a>
-<nav class="tabs" aria-label="{t('Choose your page')}"><a href="{url('home')}"{cur('home')}>{e('For you')}</a><a href="{url('companies')}"{cur('companies')}>{e('For companies')}</a></nav>
-<nav class="links" aria-label="{t('Menu')}"><a class="opt" href="{url('method')}"{cur('method')}>{e('How it works')}</a><a class="opt" href="{url('literacy')}"{cur('literacy')}>{e('AI literacy')}</a><a class="opt" href="{url('home')}#pricing">{e('Prices')}</a><a href="{url(k,other)}" hreflang="{other}" lang="{other}"><span class="lg">{'Nederlands' if other=='nl' else 'English'}</span><span class="sm">{other.upper()}</span></a></nav>
+<nav class="tabs" aria-label="{t('Choose your page')}"><a href="{url('home')}"{cur('home')}>{e('For you')}</a><a href="{url('companies')}"{cur('companies')}>{e('For companies')}</a><details class="menu"><summary aria-label="{t('More for companies')}"></summary><div class="drop"><a href="{here('companies',key)}#cost">{e('What does it cost?')}</a><a href="{here('companies',key)}#start">{e('Can we start now?')}</a></div></details></nav>
+<nav class="links" aria-label="{t('Menu')}"><a class="opt" href="{url('method')}"{cur('method')}>{e('How it works')}</a><a class="opt" href="{url('literacy')}"{cur('literacy')}>{e('AI literacy')}</a><details class="menu opt"><summary>{e('Prices')}</summary><div class="drop"><a href="{here('home',key)}#pricing">{e('For you')}</a><a href="{here('companies',key)}#cost">{e('For companies')}</a></div></details><a href="{url(k,other)}" hreflang="{other}" lang="{other}"><span class="lg">{'Nederlands' if other=='nl' else 'English'}</span><span class="sm">{other.upper()}</span></a></nav>
 {f'<a class="btn" href="#contact">{e("Contact us")}</a>' if key=='companies' else f'<a class="btn" href="{app("header")}">{e("Free scan")}</a>'}</div></header>
 <main id="main">{body}</main>
 <footer><div class="in"><div><a class="brand" href="{url('home')}"><img src="/img/logo.png" width="38" height="38" alt="">Brigvanti</a><p style="margin-top:18px">{e('Brigvanti is made by The Ninth Tee.')}<br>{e('Amsterdam, the Netherlands')}<br>{e('Chamber of Commerce')} 98566903<br>{e('VAT number')} NL005340091B38</p><p>{e('Brigvanti is for adults and businesses.')}</p></div>
 <ul><li><a href="{url('home')}">{e('For you')}</a></li><li><a href="{url('companies')}">{e('For companies')}</a></li><li><a href="{url('method')}">{e('How it works')}</a></li><li><a href="{url('literacy')}">{e('AI literacy')}</a></li><li><a href="{url('home')}#pricing">{e('Prices')}</a></li></ul>
 <ul><li><a href="{APP}/?lang={L}">{e('Open the app')}</a></li><li><a href="https://www.instagram.com/brigvanti/">Instagram</a></li><li><a href="mailto:support@theninthtee.eu">support@theninthtee.eu</a></li><li><a href="{app('footer','terms')}">{e('Terms and conditions')}</a></li><li><a href="{url('privacy')}">{e('Privacy on this website')}</a></li></ul></div></footer>
-{'<script src="/site.js" defer></script>' if key in ('home','companies') else ''}</body></html>'''
+<script src="/site.js" defer></script></body></html>'''
 
 PAGES={'home':home,'companies':companies,'method':method,'literacy':literacy,'privacy':privacy}
 for L in ('en','nl'):
