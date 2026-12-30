@@ -481,7 +481,7 @@ Object.keys(D).forEach(function(k){var v=D[k],nk=norm(k);if(!v)return;
 PAT.sort(function(a,b){return b.len-a.len;});
 function tr(s){var n=norm(s);if(!n)return null;if(Object.prototype.hasOwnProperty.call(EX,n))return EX[n];
   for(var i=0;i<PAT.length;i++){var m=n.match(PAT[i].re);if(m){var val={};PAT[i].order.forEach(function(ix,j){var c=m[j+1];
-    val[ix]=Object.prototype.hasOwnProperty.call(EX,norm(c))?EX[norm(c)]:c;});
+    var tc=norm(c)&&norm(c).length<n.length?tr(c):null;val[ix]=tc!==null?c.match(/^\s*/)[0]+tc:c;});
     return PAT[i].v.replace(/\{(\d+)\}/g,function(x,d){return d in val?val[d]:x;});}}
   return null;}
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -1495,7 +1495,7 @@ const B2B_VIEWS={
     return `<h1>Sign in</h1>
     <p class="lede">Use the work account ${esc(B2B.company.name)} gave you.</p>
     ${b2bMethod()}${b2bMsg()}
-    <p class="muted">${sso?'Your company login records that you signed in. ':''}Your company sees totals and averages only. It never sees your answers, your level or your work.</p>
+    <p class="muted">${sso?'<span>Your company login records that you signed in.</span> ':''}Your company sees totals and averages only. It never sees your answers, your level or your work.</p>
     ${b2bPersonalLink()}`;},
   sent:()=>`${b2bBackBtn()}<h1>Check your email</h1>
     <p class="lede">If this address has a seat at ${esc(B2B.company.name)}, a sign-in link is on its way. Open it on this device. The link works once.</p>
@@ -1605,7 +1605,7 @@ function seatCard(){
   const s=B2B.seat||{}, name=esc(s.company||(B2B.company&&B2B.company.name)||'your company');
   if(seatEnded())return `<div class="card plan"><div class="eyebrow">Your access</div>
     <b>Your company seat has ended</b>
-    <p class="muted" style="margin:6px 0 0">${s.deleteAfter?`${s.company||(B2B.company&&B2B.company.name)?name:'Your company'} ended your seat on ${fmtDay(seatEndAt())}, so the coach is closed. Your account and your work are deleted on ${fmtDay(s.deleteAfter)}.`:'The coach is closed.'} Download your work before that date.</p>
+    <p class="muted" style="margin:6px 0 0"><span>${s.deleteAfter?`${s.company||(B2B.company&&B2B.company.name)?name:'Your company'} ended your seat on ${fmtDay(seatEndAt())}, so the coach is closed. Your account and your work are deleted on ${fmtDay(s.deleteAfter)}.`:'The coach is closed.'}</span> Download your work before that date.</p>
     <p class="muted" style="margin:8px 0 0">Scans and level up tests are closed.</p>
     <div class="row" style="margin-top:12px"><button class="btn go full" onclick="exportPortfolioDoc()">Download my work</button></div></div>`;
   return `<div class="card plan seat"><div class="eyebrow">Your access</div>
