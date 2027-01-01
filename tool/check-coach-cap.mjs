@@ -517,6 +517,66 @@ check('the counter shows assignments left', async () => {
   assert.equal(b.plan, 'free');
 });
 
+// THE FREE DAILY COST STOP (approved by Robbie, 1 Jan 2027). All Free accounts together, against mass sign ups.
+const stopSetup = async ({ tier = null, spent = 0, spendThrows = false, env = {} } = {}) => {
+  const { createCoachHandler } = await import(join(ROOT, 'netlify/lib/coach-gate.mjs'));
+  let calls = 0;
+  const store = {
+    entitlement: async () => (tier ? { product: 'b2c', tier, validUntil: Date.now() + 86400000 } : null),
+    status: async () => ({ used: { day: 0, month: 0 } }),
+    freeSpend: async () => { if (spendThrows) throw new Error('down'); return spent; },
+    reserve: async () => ({ call: { allowed: true, charge: 1, kind: 'new' }, used: { day: 1, month: 1 } }),
+    record: async () => {},
+    release: async () => ({ day: 0, month: 0 }),
+  };
+  const reply = { content: [{ type: 'text', text: 'x' }], usage: {}, model: LOCKED.model, stop_reason: 'end_turn' };
+  const handler = createCoachHandler({ verify: async () => ({ sub: 'u1' }), store, env: { BRIGVANTI_COACH_KEY: 'k', ...env },
+    fetchImpl: async () => { calls++; return new Response(JSON.stringify(reply), { status: 200 }); } });
+  const res = await handler(new Request('https://x/api/coach', { method: 'POST', headers: { authorization: 'Bearer t' },
+    body: JSON.stringify({ purpose: 'build', compId: 'D1.1', tgt: 1, actId: 'OWN', sit: 'I write a weekly update for my team' }) }));
+  return { status: res.status, code: res.status === 503 ? (await res.json()).code : null, calls };
+};
+
+check('COST STOP: Free below the daily total reaches the coach', async () => {
+  const r = await stopSetup({ spent: 4.99 });
+  assert.equal(r.calls, 1);
+});
+
+check('COST STOP: Free at the daily total is locked before the AI is called', async () => {
+  const r = await stopSetup({ spent: 5 });
+  assert.equal(r.status, 503); assert.equal(r.code, 'coach_locked'); assert.equal(r.calls, 0);
+});
+
+check('COST STOP: an unreadable Free total fails closed', async () => {
+  const r = await stopSetup({ spendThrows: true });
+  assert.equal(r.status, 503); assert.equal(r.calls, 0);
+});
+
+check('COST STOP: Plus is never stopped by the Free total', async () => {
+  const r = await stopSetup({ tier: 'plus', spent: 1000, spendThrows: true });
+  assert.equal(r.calls, 1);
+});
+
+check('COST STOP: FREE_DAILY_EUR changes the total, a bad value keeps 5', async () => {
+  const { freeDailyEur } = await import(join(ROOT, 'netlify/lib/coach-gate.mjs'));
+  assert.equal((await stopSetup({ spent: 10, env: { FREE_DAILY_EUR: '20' } })).calls, 1);
+  for (const v of [undefined, 'abc', '-3', '0']) assert.equal(freeDailyEur({ FREE_DAILY_EUR: v }), 5);
+});
+
+check('COST STOP: only Free calls count toward the Free total', async () => {
+  const { firestoreUsageStore } = await import(join(ROOT, 'netlify/lib/coach-gate.mjs'));
+  const written = [];
+  const db = { batch: () => ({ set: (ref) => written.push(ref.path), commit: async () => {} }), doc: (path) => ({ path }) };
+  const s = firestoreUsageStore(db, (v) => v);
+  assert.equal(typeof s.freeSpend, 'function', 'the live store must read the Free total, or the stop switches off');
+  const keys = { day: '20270101', month: '202701' };
+  await s.record('u1', keys, 'free', null, { costEur: 0.03 });
+  assert.ok(written.includes('ledger/202701/freedays/20270101'));
+  written.length = 0;
+  await s.record('u2', keys, 'plus', null, { costEur: 0.03 });
+  assert.ok(!written.some((x) => x.includes('freedays')));
+});
+
 let failed = 0;
 for (const [name, fn] of checks) {
   try { await fn(); console.log(`ok    ${name}`); }
