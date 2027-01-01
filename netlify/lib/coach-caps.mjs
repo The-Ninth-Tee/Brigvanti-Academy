@@ -175,3 +175,30 @@ export function readAssignment(text) {
     return { ok: false };
   }
 }
+
+// THE FREE STOP SIZE (approved by Robbie, 1 Jan 2027). The daily cost stop for all Free accounts together
+// grows with real Free accounts, inside bounds Robbie sets in Netlify (FREE_DAILY_EUR_MIN and FREE_DAILY_EUR_MAX).
+export const FREE_STOP = Object.freeze({ perAccountEur: 0.035, minEur: 1, maxEur: 5, maxDailyRise: 0.25, minAccountAgeDays: 7 });
+
+const positive = (v, fallback) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : fallback; };
+export function freeStopBounds(env = {}) {
+  const min = positive(env.FREE_DAILY_EUR_MIN, FREE_STOP.minEur);
+  return { min, max: Math.max(min, positive(env.FREE_DAILY_EUR_MAX, FREE_STOP.maxEur)) };
+}
+
+// The gate's final word. Whatever the daily job wrote, the stop stays between the bounds. Nothing stored means the minimum.
+export function freeStopLimit(storedEur, env) {
+  const { min, max } = freeStopBounds(env);
+  const v = Number(storedEur);
+  return Number.isFinite(v) && v > 0 ? Math.min(Math.max(v, min), max) : min;
+}
+
+// The daily job's new size: a fixed amount per Free account, rising at most 25% a day, so a wave of new
+// accounts cannot lift the stop quickly. It may fall at once.
+export function nextFreeStop(freeAccounts, previousEur, env) {
+  const { min, max } = freeStopBounds(env);
+  const target = FREE_STOP.perAccountEur * Math.max(0, Math.floor(Number(freeAccounts) || 0));
+  const prev = Math.min(Math.max(positive(previousEur, min), min), max);
+  const next = Math.min(target, prev * (1 + FREE_STOP.maxDailyRise));
+  return Math.round(Math.min(Math.max(next, min), max) * 100) / 100;
+}
