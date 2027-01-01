@@ -6,6 +6,8 @@
 # The Firebase web apiKey is a public client identifier, not a secret.
 # This line tells Netlify's secrets scanner to ignore that specific value.
 [build.environment]
+  # Node 22 for the build and so for the functions runtime. firebase-admin 14 needs it (jose 6 is ESM only).
+  NODE_VERSION = "22"
   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyAh70QZBMIycuK1hMkKD9mp7S7ubiPJF4A"
 
 # Server functions live here. The coach proxy is netlify/functions/coach.mjs.
