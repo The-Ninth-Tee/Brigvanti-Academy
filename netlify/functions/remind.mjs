@@ -1,6 +1,7 @@
 import webpush from 'web-push';
 import { db, adminAuth } from '../lib/firebase-admin.mjs';
 import { reminderMessage } from '../lib/reminder-copy.mjs';
+import { isPushEndpoint } from '../lib/push-endpoint.mjs';
 
 const DAY = 864e5;
 const BUDGET_MS = 24000;          // Netlify stops scheduled functions at 30 seconds
@@ -55,6 +56,7 @@ async function handle(doc, now) {
   const payload = JSON.stringify(reminderMessage(r.lang, kind, r.skillName));
   let delivered = 0;
   await Promise.all(devs.docs.map(async (d) => {
+    if (!isPushEndpoint(d.get('sub'))) { console.warn('[remind] skipped a device that is not a push service', doc.id); return; }
     try {
       await webpush.sendNotification(d.get('sub'), payload, { TTL: 12 * 3600, urgency: 'normal' });
       delivered++;
