@@ -9,6 +9,13 @@ import { buildPrompt, splitAttempt } from './coach-prompts.mjs';
 const KEY_VAR = 'BRIGVANTI_COACH_KEY';
 const RETIRED_KEY_VAR = 'ANTHROPIC_API_KEY';
 
+// EUR per day for all Free accounts together. FREE_DAILY_EUR in Netlify can change it without a code change.
+export const FREE_DAILY_EUR_DEFAULT = 5;
+export const freeDailyEur = (env) => {
+  const v = Number(env.FREE_DAILY_EUR);
+  return Number.isFinite(v) && v > 0 ? v : FREE_DAILY_EUR_DEFAULT;
+};
+
 const json = (obj, status) => new Response(JSON.stringify(obj), {
   status, headers: { 'Content-Type': 'application/json' },
 });
@@ -40,6 +47,10 @@ export function firestoreUsageStore(db, increment) {
       const snap = await db.doc(`entitlements/${uid}`).get();
       return snap.exists ? snap.data() : null;
     },
+    async freeSpend(keys) {
+      const snap = await db.doc(`ledger/${keys.month}/freedays/${keys.day}`).get();
+      return snap.exists ? Number(snap.data().costEur) || 0 : 0;
+    },
     status(uid, keys) {
       const r = refs(uid, keys);
       return db.runTransaction((tx) => read(tx, r));
@@ -67,6 +78,7 @@ export function firestoreUsageStore(db, increment) {
         `ledger/${keys.month}/days/${keys.day}`,
       ];
       if (orgId) paths.push(`ledger/${keys.month}/orgs/${orgId}`);
+      if (plan === 'free') paths.push(`ledger/${keys.month}/freedays/${keys.day}`);
       paths.forEach((p) => batch.set(db.doc(p), fields, { merge: true }));
       return batch.commit();
     },
@@ -135,6 +147,11 @@ export function createCoachHandler({ verify, store, fetchImpl = fetch, env = pro
       if (!planAllows(plan, built.area, built.skill)) {
         const used = (await store.status(uid, keys)).used;
         return json({ code: 'locked_area', ...summary(plan, used) }, 403);
+      }
+      // A total daily cost stop for the Free plan, against mass sign ups. Plus and company seats are not affected.
+      if (plan === 'free' && typeof store.freeSpend === 'function') {
+        const spent = await store.freeSpend(keys);
+        if (spent >= freeDailyEur(env)) return locked(`free daily cost stop at EUR ${spent.toFixed(2)}`);
       }
       spot = await store.reserve(uid, keys, CAPS[plan], {
         purpose,
