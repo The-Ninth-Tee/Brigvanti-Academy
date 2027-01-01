@@ -1,26 +1,14 @@
 rules_version = '2';
 
-// Brigvanti B2C. Owner-only access to any stored artefacts.
-//
-// Path assumption:
-//   Files for an account live under users/{userId}/... in the bucket.
-//   {userId} MUST equal the signed-in user's Firebase Auth uid.
-//
-// Include this only if you store artefacts in Cloud Storage, for example
-// exported portfolios or uploaded files. If the portfolio export is
-// generated client-side and never written to the bucket, you may not
-// need Storage rules at all. Adapt the path if you store files elsewhere.
-//
-// Anything not matched here is denied by default.
+// Brigvanti does not use Cloud Storage. The app never loads the Storage SDK and no
+// server function uses the bucket. Every read and write from a browser is refused.
+// Server code with the Admin SDK is not affected by these rules.
+// If Brigvanti ever stores files, replace this with rules for that exact path.
 
 service firebase.storage {
   match /b/{bucket}/o {
-
-    match /users/{userId}/{allPaths=**} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == userId;
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
-
-    // No other path grants access.
   }
 }
