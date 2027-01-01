@@ -3,16 +3,3 @@
 # Google and Microsoft sign-in run on our own domain, so the sign-in screen names app.brigvanti.com.
 /__/auth/*      https://brigvanti-academy.firebaseapp.com/__/auth/:splat      200
 /__/firebase/*  https://brigvanti-academy.firebaseapp.com/__/firebase/:splat  200
-
-# The publish folder is the repo root, so these source and tool files would otherwise be served.
-# The app needs none of them. Functions run at /.netlify/functions/ and /api/, which stay untouched.
-/netlify/*           /not-found  404!
-/tool/*              /not-found  404!
-/gcp/*               /not-found  404!
-/content/test        /not-found  404!
-/content/test/*      /not-found  404!
-/README.md           /not-found  404!
-/package.json        /not-found  404!
-/package-lock.json   /not-found  404!
-/firestore.rules     /not-found  404!
-/storage.rules       /not-found  404!
