@@ -1,12 +1,12 @@
 {
-  "netlify/lib/coach-gate.mjs": "348514f936545930b2ef7c6fc039806742762ab1ed7b2f21f80c9bfed4c37ab8",
-  "netlify/lib/coach-caps.mjs": "1492513f6bd40c0871b91664f36ca209c3e6e82827ce52ed74b475951598133e",
+  "netlify/lib/coach-gate.mjs": "4e1a71a46d23f414ccd0cbae1b680cb9f54d8534a37dc17083a61901a7e33c91",
+  "netlify/lib/coach-caps.mjs": "d0ec6f3f430c162c08a583ecbd2afc957215474fa7c6c6447fb5c9405af75af0",
   "netlify/lib/coach-prompts.mjs": "1036660cf4d6fdc6ab7dc64acbd224099d72dd61096dad03c998c66fa1dcd9a6",
   "netlify/lib/coach-content.mjs": "dfe605e37d0f9813b047e253a1115a2fb6c6e76d89cac3b87de5bfd74d673db9",
   "netlify/lib/content-window-en.mjs": "5df9654ce147ad3fe7264e8f5f338c0099cf8545c31c412fe6876ca46a232a38",
   "netlify/lib/content-window-nl.mjs": "de0bb43a211a9f0e0b6b1ceafe655b7a110949d826a50adcc5f6f38cd6fc1ef7",
   "netlify/functions/coach.mjs": "8e5487673d0f10b7fced2d28361a15c3cf9515439f658f2c39c6908464139ff9",
-  "tool/check-coach-cap.mjs": "2d01fb123db345de121a521c6e80bbc4d6106554c01e0ba4855fc5876279b654",
+  "tool/check-coach-cap.mjs": "3225587666915ea803db6762a8c06cffbbf48083de4c58cd7aba737e7c23b3ae",
   "tool/probe-coach-cap.mjs": "88f21d8f68d2dcadd5934f656e0bd995e47f942ad13021646267a20756ab4893",
   ".github/workflows/coach-cap.yml": "d1066883cbb7fbb58d1907099d237c3af5a6b13b2176904f12c7c33c6808dc7c"
 }

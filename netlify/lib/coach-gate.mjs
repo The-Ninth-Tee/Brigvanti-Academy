@@ -1,20 +1,13 @@
 // The only place that reaches Anthropic. Every call passes the cap first.
 // Any failure before the reservation refuses the call. Never fail open.
 import {
-  CAPS, LIMITS, assignmentsLeft, decideCall, ledgerEntry, periodKeys, planAllows, refreshDate,
+  CAPS, LIMITS, assignmentsLeft, decideCall, freeStopLimit, ledgerEntry, periodKeys, planAllows, refreshDate,
   resolveSignInPlan, readAssignment, trimUserText, undoCall,
 } from './coach-caps.mjs';
 import { buildPrompt, splitAttempt } from './coach-prompts.mjs';
 
 const KEY_VAR = 'BRIGVANTI_COACH_KEY';
 const RETIRED_KEY_VAR = 'ANTHROPIC_API_KEY';
-
-// EUR per day for all Free accounts together. FREE_DAILY_EUR in Netlify can change it without a code change.
-export const FREE_DAILY_EUR_DEFAULT = 5;
-export const freeDailyEur = (env) => {
-  const v = Number(env.FREE_DAILY_EUR);
-  return Number.isFinite(v) && v > 0 ? v : FREE_DAILY_EUR_DEFAULT;
-};
 
 const json = (obj, status) => new Response(JSON.stringify(obj), {
   status, headers: { 'Content-Type': 'application/json' },
@@ -46,6 +39,10 @@ export function firestoreUsageStore(db, increment) {
     async entitlement(uid) {
       const snap = await db.doc(`entitlements/${uid}`).get();
       return snap.exists ? snap.data() : null;
+    },
+    async freeLimit() {
+      const snap = await db.doc('limits/coachFree').get();
+      return snap.exists ? snap.data().eur : null;
     },
     async freeSpend(keys) {
       const snap = await db.doc(`ledger/${keys.month}/freedays/${keys.day}`).get();
@@ -149,9 +146,11 @@ export function createCoachHandler({ verify, store, fetchImpl = fetch, env = pro
         return json({ code: 'locked_area', ...summary(plan, used) }, 403);
       }
       // A total daily cost stop for the Free plan, against mass sign ups. Plus and company seats are not affected.
+      // The size comes from the daily coach-limit job, clamped by freeStopLimit in coach-caps.mjs.
       if (plan === 'free' && typeof store.freeSpend === 'function') {
-        const spent = await store.freeSpend(keys);
-        if (spent >= freeDailyEur(env)) return locked(`free daily cost stop at EUR ${spent.toFixed(2)}`);
+        const [spent, stored] = await Promise.all([store.freeSpend(keys), store.freeLimit ? store.freeLimit() : null]);
+        const limit = freeStopLimit(stored, env);
+        if (spent >= limit) return locked(`free daily cost stop at EUR ${spent.toFixed(2)} of ${limit.toFixed(2)}`);
       }
       spot = await store.reserve(uid, keys, CAPS[plan], {
         purpose,

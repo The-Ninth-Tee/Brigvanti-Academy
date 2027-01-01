@@ -518,13 +518,14 @@ check('the counter shows assignments left', async () => {
 });
 
 // THE FREE DAILY COST STOP (approved by Robbie, 1 Jan 2027). All Free accounts together, against mass sign ups.
-const stopSetup = async ({ tier = null, spent = 0, spendThrows = false, env = {} } = {}) => {
+const stopSetup = async ({ tier = null, spent = 0, spendThrows = false, stored = 5, env = {} } = {}) => {
   const { createCoachHandler } = await import(join(ROOT, 'netlify/lib/coach-gate.mjs'));
   let calls = 0;
   const store = {
     entitlement: async () => (tier ? { product: 'b2c', tier, validUntil: Date.now() + 86400000 } : null),
     status: async () => ({ used: { day: 0, month: 0 } }),
     freeSpend: async () => { if (spendThrows) throw new Error('down'); return spent; },
+    freeLimit: async () => stored,
     reserve: async () => ({ call: { allowed: true, charge: 1, kind: 'new' }, used: { day: 1, month: 1 } }),
     record: async () => {},
     release: async () => ({ day: 0, month: 0 }),
@@ -557,10 +558,51 @@ check('COST STOP: Plus is never stopped by the Free total', async () => {
   assert.equal(r.calls, 1);
 });
 
-check('COST STOP: FREE_DAILY_EUR changes the total, a bad value keeps 5', async () => {
-  const { freeDailyEur } = await import(join(ROOT, 'netlify/lib/coach-gate.mjs'));
-  assert.equal((await stopSetup({ spent: 10, env: { FREE_DAILY_EUR: '20' } })).calls, 1);
-  for (const v of [undefined, 'abc', '-3', '0']) assert.equal(freeDailyEur({ FREE_DAILY_EUR: v }), 5);
+check('COST STOP: the stored size is clamped between FREE_DAILY_EUR_MIN and FREE_DAILY_EUR_MAX', async () => {
+  const { freeStopLimit } = await import(join(ROOT, 'netlify/lib/coach-caps.mjs'));
+  assert.equal(freeStopLimit(null, {}), 1);
+  assert.equal(freeStopLimit('abc', {}), 1);
+  assert.equal(freeStopLimit(0.2, {}), 1);
+  assert.equal(freeStopLimit(3, {}), 3);
+  assert.equal(freeStopLimit(80, {}), 5);
+  assert.equal(freeStopLimit(80, { FREE_DAILY_EUR_MAX: '40' }), 40);
+  assert.equal(freeStopLimit(null, { FREE_DAILY_EUR_MIN: '2' }), 2);
+  assert.equal(freeStopLimit(9, { FREE_DAILY_EUR_MIN: '8', FREE_DAILY_EUR_MAX: '3' }), 8);
+  assert.equal((await stopSetup({ spent: 6, stored: 80 })).calls, 0, 'a stored size above the ceiling must not lift the stop');
+  assert.equal((await stopSetup({ spent: 0.99, stored: null })).calls, 1);
+  assert.equal((await stopSetup({ spent: 1, stored: null })).calls, 0, 'no stored size means the minimum');
+});
+
+check('COST STOP: the daily size grows per Free account, at most 25% a day, inside the bounds', async () => {
+  const { nextFreeStop } = await import(join(ROOT, 'netlify/lib/coach-caps.mjs'));
+  assert.equal(nextFreeStop(7, null, {}), 1);
+  assert.equal(nextFreeStop(100, 1, {}), 1.25);
+  assert.equal(nextFreeStop(100, 3.2, {}), 3.5);
+  assert.equal(nextFreeStop(100, 3.5, {}), 3.5);
+  assert.equal(nextFreeStop(10000, 4.5, {}), 5);
+  assert.equal(nextFreeStop(10000, 4.5, { FREE_DAILY_EUR_MAX: '100' }), 5.63);
+  assert.equal(nextFreeStop(10, 5, {}), 1, 'the size may fall at once');
+  assert.equal(nextFreeStop(-5, 'x', {}), 1);
+});
+
+check('COST STOP: only Free accounts older than 7 days count, and the job writes a bounded size', async () => {
+  const { countFreeAccounts, runFreeStop } = await import(join(ROOT, 'netlify/lib/coach-limit.mjs'));
+  const now = Date.parse('2027-02-01T00:10:00Z'), day = 86400000;
+  const users = [
+    { uid: 'old', createdAt: now - 30 * day },
+    { uid: 'new', createdAt: now - 2 * day },
+    { uid: 'plus', createdAt: now - 30 * day },
+    { uid: 'gone', createdAt: now - 30 * day, disabled: true },
+    { uid: 'lapsed', createdAt: now - 30 * day },
+  ];
+  const ents = { plus: { product: 'b2c', tier: 'plus', validUntil: now + day }, lapsed: { product: 'b2c', tier: 'plus', validUntil: now - day } };
+  assert.equal(countFreeAccounts(users, ents, now), 2);
+  const bots = Array.from({ length: 5000 }, (_, i) => ({ uid: 'b' + i, createdAt: now - 3600000 }));
+  assert.equal(countFreeAccounts(bots, {}, now), 0, 'a fresh wave of sign ups must not count');
+  let written;
+  const store = { users: async () => users, entitlements: async () => ents, current: async () => ({ eur: 1 }), write: async (r) => { written = r; } };
+  const r = await runFreeStop({ store, env: {}, now });
+  assert.equal(r.eur, 1); assert.equal(written.freeAccounts, 2); assert.equal(written.day, '20270201');
 });
 
 check('COST STOP: only Free calls count toward the Free total', async () => {
@@ -569,6 +611,7 @@ check('COST STOP: only Free calls count toward the Free total', async () => {
   const db = { batch: () => ({ set: (ref) => written.push(ref.path), commit: async () => {} }), doc: (path) => ({ path }) };
   const s = firestoreUsageStore(db, (v) => v);
   assert.equal(typeof s.freeSpend, 'function', 'the live store must read the Free total, or the stop switches off');
+  assert.equal(typeof s.freeLimit, 'function', 'the live store must read the stored size, or the stop falls to the minimum');
   const keys = { day: '20270101', month: '202701' };
   await s.record('u1', keys, 'free', null, { costEur: 0.03 });
   assert.ok(written.includes('ledger/202701/freedays/20270101'));
