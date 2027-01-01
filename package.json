@@ -2,8 +2,11 @@
   "name": "brigvanti-academy",
   "private": true,
   "dependencies": {
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.7.0",
     "nodemailer": "^10.2.1",
     "web-push": "^3.6.7"
+  },
+  "overrides": {
+    "jwks-rsa": "3.2.2"
   }
 }
